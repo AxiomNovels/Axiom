@@ -99,6 +99,9 @@ def voting_api(page):
                 payload = {"novel": {"id": 1, "title": "Test novel"}, "summary": summary(), "votes": records, "total": len(records)}
         elif "/protagonist-votes" in path:
             trait = path.rsplit("/", 1)[-1]
+            if method in ("PUT", "DELETE") and state.get("fail_trait") == trait:
+                route.fulfill(status=409, content_type="application/json", body=json.dumps({"detail": "Definition changed. Reload before saving."}))
+                return
             if method == "PUT":
                 state["votes"][trait] = route.request.post_data_json["score"]
             elif method == "DELETE":
@@ -123,17 +126,20 @@ def test_reader_votes_updates_and_withdraws(page, frontend, voting_api):
     login(page)
     page.goto(frontend + "/vote.html?id=1")
     host = page.locator("#protagonist-votes")
-    row = host.locator("form").filter(has=page.get_by_label("Moral Integrity", exact=True))
+    row = host.locator(".trait-vote-form").filter(has=page.get_by_label("Moral Integrity", exact=True))
     row.get_by_label("Moral Integrity", exact=True).fill("100")
-    row.get_by_role("button", name="Vote", exact=True).click()
-    expect(host.get_by_role("status")).to_have_text("Vote saved. Profile recalculated.")
+    host.get_by_role("button", name="Save changes", exact=True).click()
+    expect(host.get_by_role("status")).to_have_text("Changes saved. Profile recalculated.")
     expect(row.locator(".vote-current")).to_have_text("60")
     row.get_by_label("Moral Integrity", exact=True).fill("0")
-    row.get_by_role("button", name="Update vote").click()
-    expect(row.locator(".vote-trait-description small")).to_contain_text("Your vote: 0")
+    host.get_by_role("button", name="Save changes", exact=True).click()
+    expect(row.locator(".vote-trait-state")).to_have_text("Saved")
+    expect(row.get_by_label("Moral Integrity", exact=True)).to_have_value("0")
     expect(row.locator(".vote-current")).to_have_text("10")
-    row.get_by_role("button", name="Remove").click()
-    expect(host.get_by_role("status")).to_have_text("Vote removed. Profile recalculated.")
+    row.get_by_role("button", name="Clear Moral Integrity vote").click()
+    expect(row.locator(".vote-current")).to_have_text("10")
+    host.get_by_role("button", name="Save changes", exact=True).click()
+    expect(host.get_by_role("status")).to_have_text("Changes saved. Profile recalculated.")
     expect(row.locator(".vote-current")).to_have_text("20")
     page.set_viewport_size({"width": 390, "height": 844})
     assert host.evaluate("el => el.scrollWidth <= el.clientWidth")
@@ -143,10 +149,90 @@ def test_reader_votes_updates_and_withdraws(page, frontend, voting_api):
 def test_guest_and_unestablished_profiles(page, frontend, voting_api):
     page.goto(frontend + "/vote.html?id=1")
     expect(page.get_by_role("link", name="Log in to vote")).to_be_visible()
+    expect(page.get_by_label("Moral Integrity slider", exact=True)).to_be_disabled()
     voting_api["eligible"] = False
     page.reload()
     expect(page.locator("#protagonist-votes")).to_contain_text("Voting opens after its initial values are initialized.")
     expect(page.locator("#protagonist-votes input")).to_have_count(0)
+
+
+def test_slider_drafts_save_together_and_discard(page, frontend, voting_api):
+    login(page)
+    page.goto(frontend + "/vote.html?id=1")
+    host = page.locator("#protagonist-votes")
+    save = host.get_by_role("button", name="Save changes", exact=True)
+    expect(save).to_be_disabled()
+    expect(host.locator(".voting-progress")).to_have_text("0 of 7 traits rated")
+    slider = page.get_by_label("Intelligence slider", exact=True)
+    slider.focus()
+    page.keyboard.press("End")
+    expect(page.get_by_label("Intelligence", exact=True)).to_have_value("100")
+    page.get_by_label("Moral Integrity", exact=True).fill("0")
+    expect(host.locator(".voting-progress")).to_have_text("2 unsaved changes")
+    assert voting_api["votes"] == {}
+    # Save stays within reach while editing an earlier card.
+    assert save.bounding_box()["y"] < page.viewport_size["height"]
+    save.click()
+    expect(host.get_by_role("status")).to_have_text("Changes saved. Profile recalculated.")
+    assert voting_api["votes"] == {"intelligence": 100, "moral_integrity": 0}
+    expect(host.locator(".voting-progress")).to_have_text("2 of 7 traits rated")
+    page.get_by_label("Intelligence", exact=True).fill("42")
+    host.get_by_role("button", name="Clear Moral Integrity vote").click()
+    host.get_by_role("button", name="Discard changes").click()
+    expect(page.get_by_label("Intelligence", exact=True)).to_have_value("100")
+    expect(page.get_by_label("Moral Integrity", exact=True)).to_have_value("0")
+    expect(save).to_be_disabled()
+
+
+def test_partial_save_keeps_failed_drafts_and_retries_only_remaining(page, frontend, voting_api):
+    login(page)
+    voting_api["fail_trait"] = "moral_integrity"
+    page.goto(frontend + "/vote.html?id=1")
+    host = page.locator("#protagonist-votes")
+    page.get_by_label("Intelligence", exact=True).fill("75")
+    page.get_by_label("Moral Integrity", exact=True).fill("90")
+    host.get_by_role("button", name="Save changes", exact=True).click()
+    expect(host.get_by_role("status")).to_contain_text("1 change saved. Definition changed.")
+    expect(page.get_by_label("Moral Integrity", exact=True)).to_have_value("90")
+    expect(host.locator(".voting-progress")).to_have_text("1 unsaved change")
+    assert voting_api["votes"] == {"intelligence": 75}
+    voting_api.pop("fail_trait")
+    host.get_by_role("button", name="Save changes", exact=True).click()
+    expect(host.get_by_role("status")).to_have_text("Changes saved. Profile recalculated.")
+    assert voting_api["requests"].count(("PUT", "/novels/1/protagonist-votes/intelligence")) == 1
+    assert voting_api["votes"] == {"intelligence": 75, "moral_integrity": 90}
+
+
+def test_clicking_unrated_midpoint_selects_fifty(page, frontend, voting_api):
+    login(page)
+    page.goto(frontend + "/vote.html?id=1")
+    slider = page.get_by_label("Intelligence slider", exact=True)
+    slider.click()
+    expect(page.get_by_label("Intelligence", exact=True)).to_have_value("50")
+    host = page.locator("#protagonist-votes")
+    expect(host.locator(".voting-progress")).to_have_text("1 unsaved change")
+    host.get_by_role("button", name="Save changes", exact=True).click()
+    expect(host.get_by_role("status")).to_have_text("Changes saved. Profile recalculated.")
+    assert voting_api["votes"] == {"intelligence": 50}
+
+
+def test_vote_validation_and_dynamic_scoring_guide(page, frontend, voting_api):
+    login(page)
+    voting_api["definition"]["traits"][0]["name"] = "Determination <img src=x>"
+    voting_api["definition"]["traits"][0]["prompt"] = "0 gives up; 100 perseveres."
+    page.goto(frontend + "/vote.html?id=1")
+    host = page.locator("#protagonist-votes")
+    row = host.locator(".trait-vote-form").first
+    row.get_by_text("Scoring guide", exact=True).click()
+    expect(row).to_contain_text("0 gives up; 100 perseveres.")
+    expect(row.locator("img")).to_have_count(0)
+    score = page.get_by_label("Determination <img src=x>", exact=True)
+    for invalid in ("101", "-1", "1.5"):
+        score.fill(invalid)
+        host.get_by_role("button", name="Save changes", exact=True).click()
+        assert voting_api["votes"] == {}
+    score.fill("")
+    expect(host.get_by_role("button", name="Save changes", exact=True)).to_be_disabled()
 
 
 def test_admin_distribution_individual_and_user_wide_deletion(page, frontend, voting_api):
@@ -177,10 +263,10 @@ def test_locked_reader_votes_still_saved(page, frontend, voting_api):
     page.goto(frontend + "/vote.html?id=1")
     host = page.locator("#protagonist-votes")
     expect(host).to_contain_text("Scores locked by a moderator")
-    row = host.locator("form").filter(has=page.get_by_label("Moral Integrity", exact=True))
+    row = host.locator(".trait-vote-form").filter(has=page.get_by_label("Moral Integrity", exact=True))
     row.get_by_label("Moral Integrity", exact=True).fill("100")
-    row.get_by_role("button", name="Vote", exact=True).click()
-    expect(host.get_by_role("status")).to_have_text("Vote saved. Locked scores unchanged.")
+    host.get_by_role("button", name="Save changes", exact=True).click()
+    expect(host.get_by_role("status")).to_have_text("Changes saved. Locked scores unchanged.")
     expect(row.locator(".vote-current")).to_have_text("20")
     assert voting_api["votes"] == {"moral_integrity": 100}
 
