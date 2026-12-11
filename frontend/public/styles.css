@@ -4349,3 +4349,8 @@ button {
 .country-options [role="option"]:hover,
 .country-options [aria-selected="true"] { background: rgba(168, 85, 247, 0.2); }
 #country-help { color: var(--muted); font-size: 0.8rem; margin: 6px 0 0; }
+
+.comment-report-dialog { width: min(480px, 90vw); border-radius: 12px; padding: 24px; }
+.comment-report-dialog::backdrop { background: #0008; }
+.comment-report-dialog label { display: grid; gap: 8px; margin: 16px 0; }
+.comment-report-dialog textarea { width: 100%; box-sizing: border-box; }

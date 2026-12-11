@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
+from routes.comment_reports import router as comment_reports_router
 from routes.admin import router as admin_router
 from routes.analytics import router as analytics_router
 from services import analytics_service
@@ -114,6 +115,7 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
 
 
 app.include_router(admin_router)
+app.include_router(comment_reports_router)
 app.include_router(analytics_router)
 app.include_router(protagonist_votes_router)
 app.include_router(auth_router)

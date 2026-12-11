@@ -728,7 +728,7 @@ function createPlaceholderAction(label) {
   return button;
 }
 
-function createMoreActions({ isOwner, onEdit, onDelete }) {
+function createMoreActions({ isOwner, onEdit, onDelete, item, kind }) {
   const menu = document.createElement("details");
   menu.className = "review-more-actions";
   const trigger = document.createElement("summary");
@@ -759,7 +759,7 @@ function createMoreActions({ isOwner, onEdit, onDelete }) {
   const follow = createPlaceholderAction("Follow comment");
   follow.dataset.menuAction = "follow";
   follow.setAttribute("role", "menuitem");
-  const report = createPlaceholderAction("Report");
+  const report = createCommentReportButton("novel", kind, item.id);
   report.dataset.menuAction = "report";
   report.setAttribute("role", "menuitem");
   panel.append(follow, report);
@@ -781,6 +781,7 @@ function createThreadActionRow({ item, kind, novelId, reviewId, parentReplyId, t
   row.appendChild(createReplyAction(novelId, reviewId, parentReplyId, targetName));
   row.appendChild(createMoreActions({
     isOwner: item.user_id === currentUserId(),
+    item, kind,
     onEdit,
     onDelete,
   }));

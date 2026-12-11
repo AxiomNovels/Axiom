@@ -183,7 +183,7 @@
     } catch(error) { if(current===version) feedback.textContent=error.message; }
   }
   document.getElementById("analytics-tab").addEventListener("click",()=>{
-    for (const name of ["users","novels","definition","home","deletion","analytics"]) {
+    for (const name of ["users","novels","definition","home","deletion","analytics","reports"]) {
       document.getElementById(`${name}-panel`).hidden=name!=="analytics";
       document.getElementById(`${name}-tab`).setAttribute("aria-pressed",String(name==="analytics"));
     }

@@ -1216,3 +1216,39 @@ if (!restoringBackendWakePage) {
 const analyticsScript = document.createElement("script");
 analyticsScript.src = "/analytics.js";
 document.body.appendChild(analyticsScript);
+
+function createCommentReportButton(scope, kind, id) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Report";
+  button.addEventListener("click", () => {
+    button.closest("details").open = false;
+    const dialog = document.createElement("dialog");
+    dialog.className = "comment-report-dialog";
+    dialog.innerHTML = `<form><h2>Report comment</h2><p>Tell the admins why this comment needs review.</p>
+      <label>Reason<select name="reason" required><option value="spam">Spam</option><option value="harassment">Harassment</option><option value="hate">Hate or abusive content</option><option value="spoilers">Unmarked spoilers</option><option value="other">Other</option></select></label>
+      <label>Additional details<textarea name="details" maxlength="2000" rows="4"></textarea></label>
+      <p role="status"></p><div><button type="button">Cancel</button> <button type="submit">Submit report</button></div></form>`;
+    const form = dialog.querySelector("form");
+    const submit = form.querySelector('[type="submit"]');
+    form.querySelector('[type="button"]').onclick = () => dialog.close();
+    dialog.addEventListener("close", () => dialog.remove());
+    form.addEventListener("submit", async event => {
+      event.preventDefault(); submit.disabled = true;
+      const feedback = form.querySelector('[role="status"]');
+      try {
+        const response = await authFetch(`${API_BASE}/api/comment-reports`, {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({target_type: `${scope}_${kind === "reply" ? "reply" : "review"}`,
+            target_id: id, reason: form.elements.reason.value, details: form.elements.details.value.trim()})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not submit report.");
+        feedback.textContent = data.message;
+        form.querySelector('[type="button"]').textContent = "Close";
+      } catch (error) { feedback.textContent = error.message; submit.disabled = false; }
+    });
+    document.body.append(dialog); dialog.showModal();
+  });
+  return button;
+}
