@@ -62,7 +62,12 @@
   </div>
   <details class="analytics-block"><summary>Restricted network log</summary><p class="analytics-note">Raw IPs are available only when network logging is enabled. Access is logged; these records are excluded from ordinary exports.</p><button id="analytics-ip-open" type="button">Load IP records</button><p id="analytics-ip-status" role="status"></p><div id="analytics-ips"></div><div class="admin-pages"><button id="analytics-ip-prev" type="button" disabled>Previous</button><button id="analytics-ip-next" type="button" disabled>Next</button></div></details>
 </section>
-<section id="reports-panel" class="admin-panel" hidden><h2>Report hub</h2><p>Review reported comments and replies. Select a comment to inspect reports.</p><button id="reports-refresh" type="button">Refresh</button><p id="reports-status" role="status"></p><div id="reports-results"></div><div id="reports-pages" class="admin-pages"></div></section>
+<section id="reports-panel" class="admin-panel" hidden>
+  <div class="report-section-heading"><div><p class="eyebrow">COMMUNITY CARE</p><h2>Report hub</h2><p class="admin-intro">Keep the conversation welcoming. Review the comments readers have flagged.</p></div><button id="reports-refresh" type="button">Refresh reports</button></div>
+  <p id="reports-status" class="report-feedback" role="status" aria-live="polite"></p>
+  <div id="reports-results"></div>
+  <nav id="reports-pages" class="admin-pages" aria-label="Reported comment pages"></nav>
+</section>
 <section id="users-panel" class="admin-panel"><h2>Accounts</h2><p>Browse accounts and manage bans. SPECIAL accounts are protected.</p>
 <form id="users-search" class="admin-search"><label for="users-query">Search by username</label><input id="users-query" type="search" maxlength="100" placeholder="Find an account..."><label for="users-sort">Sort accounts by</label><select id="users-sort"><option value="name">Name</option><option value="last_online">Last online</option></select><button>Search</button></form>
 <div id="users-results"></div><div id="users-pages" class="admin-pages"></div></section>

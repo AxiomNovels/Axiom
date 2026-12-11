@@ -1225,10 +1225,14 @@ function createCommentReportButton(scope, kind, id) {
     button.closest("details").open = false;
     const dialog = document.createElement("dialog");
     dialog.className = "comment-report-dialog";
-    dialog.innerHTML = `<form><h2>Report comment</h2><p>Tell the admins why this comment needs review.</p>
-      <label>Reason<select name="reason" required><option value="spam">Spam</option><option value="harassment">Harassment</option><option value="hate">Hate or abusive content</option><option value="spoilers">Unmarked spoilers</option><option value="other">Other</option></select></label>
-      <label>Additional details<textarea name="details" maxlength="2000" rows="4"></textarea></label>
-      <p role="status"></p><div><button type="button">Cancel</button> <button type="submit">Submit report</button></div></form>`;
+    dialog.setAttribute("aria-labelledby", "comment-report-title");
+    dialog.setAttribute("aria-describedby", "comment-report-intro");
+    dialog.innerHTML = `<form><div class="report-dialog-heading"><span class="report-dialog-mark" aria-hidden="true">⚑</span><span class="report-eyebrow">COMMUNITY CARE</span></div>
+      <h2 id="comment-report-title">Report comment</h2><p id="comment-report-intro">Help us keep the conversation welcoming. Tell our admins what needs a closer look.</p>
+      <label><span id="comment-report-reason">Reason</span><select name="reason" aria-labelledby="comment-report-reason" required><option value="spam">Spam</option><option value="harassment">Harassment</option><option value="hate">Hate or abusive content</option><option value="spoilers">Unmarked spoilers</option><option value="other">Other</option></select></label>
+      <label>Additional details <span class="report-optional">Optional</span><textarea name="details" maxlength="2000" rows="4" placeholder="A little context can help us understand what happened."></textarea></label>
+      <p class="report-dialog-note">Your report will be sent to the admin team for review.</p>
+      <p class="report-feedback" role="status" aria-live="polite"></p><div class="report-dialog-actions"><button type="button">Cancel</button><button class="report-submit" type="submit">Submit report</button></div></form>`;
     const form = dialog.querySelector("form");
     const submit = form.querySelector('[type="submit"]');
     form.querySelector('[type="button"]').onclick = () => dialog.close();
@@ -1236,6 +1240,9 @@ function createCommentReportButton(scope, kind, id) {
     form.addEventListener("submit", async event => {
       event.preventDefault(); submit.disabled = true;
       const feedback = form.querySelector('[role="status"]');
+      feedback.classList.remove("error");
+      feedback.textContent = "Sending your report…";
+      submit.textContent = "Sending…";
       try {
         const response = await authFetch(`${API_BASE}/api/comment-reports`, {
           method: "POST", headers: {"Content-Type": "application/json"},
@@ -1245,8 +1252,18 @@ function createCommentReportButton(scope, kind, id) {
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Could not submit report.");
         feedback.textContent = data.message;
+        feedback.classList.add("is-success");
+        form.elements.reason.disabled = true;
+        form.elements.details.disabled = true;
+        submit.hidden = true;
         form.querySelector('[type="button"]').textContent = "Close";
-      } catch (error) { feedback.textContent = error.message; submit.disabled = false; }
+        form.querySelector('[type="button"]').focus();
+      } catch (error) {
+        feedback.textContent = error.message;
+        feedback.classList.add("error");
+        submit.disabled = false;
+        submit.textContent = "Submit report";
+      }
     });
     document.body.append(dialog); dialog.showModal();
   });

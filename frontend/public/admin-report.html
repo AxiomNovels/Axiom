@@ -1,3 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Comment report | Axiom</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin.css"></head>
-<body><main class="admin-page"><a href="/admin.html">Back to admin hub</a><h1>Comment report details</h1><p id="report-status" role="status"></p><div id="report-detail" hidden></div><div id="report-pagination" class="admin-pages"></div></main><script src="/runtime-config.js"></script><script src="/script.js"></script><script src="/admin-report.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comment report | Axiom</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <main class="admin-page report-page">
+    <a class="report-back" href="/admin.html#reports">&larr; Back to report hub</a>
+    <header class="admin-heading">
+      <div>
+        <p class="eyebrow">AXIOM / COMMUNITY CARE</p>
+        <h1>Comment report<span>.</span></h1>
+        <p class="admin-intro">A little context for a thoughtful review.</p>
+      </div>
+      <span class="admin-access">SPECIAL ACCESS</span>
+    </header>
+    <p id="report-status" class="report-feedback" role="status" aria-live="polite">Loading report…</p>
+    <div id="report-detail" hidden></div>
+    <nav id="report-pagination" class="admin-pages" aria-label="Report pages"></nav>
+  </main>
+  <script src="/runtime-config.js"></script>
+  <script src="/script.js"></script>
+  <script src="/admin-report.js"></script>
+</body>
+</html>

@@ -1,19 +1,25 @@
 """Discover popular Wattpad stories with strict metadata content filtering.
 
-Each story page is fetched once. Story-scoped reads drive ranking; votes and
-comments break ties. Keep a popular 80% core and use 20% of seats to improve
-genre coverage, subject to an established-popularity floor.
+Rank eligible, previously unseen stories by reads, then votes and comments.
+Expand through related tag listings; never pad a shortfall with unchecked URLs.
+Run from backend: python -m scraper.discover_wattpad_popular --help
 """
 
 from __future__ import annotations
 
 import csv
+import argparse
+import gzip
+import hashlib
 import json
 import math
+import os
 import re
 import time
-from collections import Counter, deque
+import unicodedata
+from collections import deque
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urljoin, urlparse, urlunparse
 
@@ -22,25 +28,19 @@ from curl_cffi import requests as browser_requests
 from selectolax.parser import HTMLParser
 
 from scraper.wattpad import BASE_URL, HEADERS, parse_wattpad
-from scraper.content_policy import EXCLUDED_TAGS_BY_SOURCE, find_policy_violations
+from scraper.content_policy import find_policy_violations
 
 
 # ---------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------
 
-TARGET = 250
-TARGET_TOLERANCE = 10
-MIN_TARGET = TARGET - TARGET_TOLERANCE
+TARGET = 1000
+BACKEND = Path(__file__).resolve().parents[1]
+CACHE_DIR = BACKEND.parent / "data" / "raw" / "wattpad-discovery"
+MAX_LISTING_PAGES = 400
 
-MIN_DISCOVERED = 1500
-
-REQUEST_DELAY = 0.40
-MAX_PAGES_PER_SEED = 20
-
-# Most seats follow popularity; a bounded share improves genre coverage.
-DIVERSITY_SHARE = 0.20
-DIVERSITY_POPULARITY_RATIO = 0.25
+REQUEST_DELAY = 2.0
 
 # Wattpad discovery surfaces, covering the general feed plus Wattpad's
 # own genre/category pages so the pool spans genres from the start.
@@ -62,20 +62,11 @@ POPULAR_SEED_URLS = [
     f"{BASE_URL}/stories/teenfiction",
     f"{BASE_URL}/stories/historicalfiction",
     f"{BASE_URL}/stories/werewolf",
-    f"{BASE_URL}/stories/shortstory",
-    f"{BASE_URL}/stories/poetry",
     f"{BASE_URL}/stories/classics",
-    f"{BASE_URL}/stories/nonfiction",
     f"{BASE_URL}/stories/generalfiction",
     f"{BASE_URL}/stories/chicklit",
     f"{BASE_URL}/stories/fanfiction",
 ]
-
-# Source-specific banned labels are matched using the shared policy normalizer.
-# Shared with the Upload Novel feature. Edit the list in
-# scraper/content_policy.py, not here, so the two never drift apart.
-EXCLUDED_TAGS = EXCLUDED_TAGS_BY_SOURCE["wattpad"]
-
 
 # ---------------------------------------------------------------------
 # Data model
@@ -87,6 +78,7 @@ class Candidate:
     story_id: int | None
     title: str | None
     synopsis: str | None
+    author: str = ""
     genres: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
 
@@ -147,10 +139,11 @@ def is_challenge(response) -> bool:
 class DiscoveryClient:
     """Reuse connections/cookies and switch transport once if HTTP is refused."""
 
-    def __init__(self):
+    def __init__(self, cache_dir: Path | None = None):
         self.direct = httpx.Client(headers=HEADERS, follow_redirects=True, timeout=20)
         self.browser = None
         self.proxy = PROXY_URL
+        self.cache_dir = cache_dir
 
     def __enter__(self):
         return self
@@ -190,6 +183,16 @@ class DiscoveryClient:
         )
 
     def fetch(self, url: str) -> str:
+        cache = None
+        if self.cache_dir is not None:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            cache = self.cache_dir / (hashlib.sha256(url.encode()).hexdigest() + ".html.gz")
+            if cache.exists() and time.time() - cache.stat().st_mtime < 86400:
+                try:
+                    return gzip.decompress(cache.read_bytes()).decode("utf-8")
+                except (OSError, EOFError, UnicodeError):
+                    pass
+        time.sleep(REQUEST_DELAY)
         if self.browser is not None or self.proxy:
             response = self._browser_get(url)
         else:
@@ -207,6 +210,10 @@ class DiscoveryClient:
         content_type = response.headers.get("content-type", "")
         if "text/html" not in content_type.lower():
             raise ValueError(f"Expected HTML from Wattpad, got: {content_type}")
+        if cache is not None:
+            temporary = cache.with_suffix(".tmp")
+            temporary.write_bytes(gzip.compress(response.text.encode("utf-8")))
+            temporary.replace(cache)
         return response.text
 
 
@@ -278,77 +285,134 @@ def next_listing_page(html: str, page_url: str) -> list[str]:
     return []
 
 
-def extract_listing_links(html: str, page_url: str) -> list[str]:
-    return next_listing_page(html, page_url)
+def listing_records(value: Any):
+    """Yield story cards, never chapters or user statistics."""
+    if isinstance(value, dict):
+        identity = value.get("story_id", value.get("id"))
+        if (str(identity).isdigit() and "title" in value
+                and ("readCount" in value or "read_count" in value)):
+            yield value
+        for child in value.values():
+            yield from listing_records(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from listing_records(child)
 
 
-def crawl_listing(
-    client: DiscoveryClient,
-    seed_url: str,
-    page_limit: int,
-) -> list[set[str]]:
-    queue = deque([seed_url])
-    seen: set[str] = set()
-    pages: list[set[str]] = []
-
-    while queue and len(pages) < page_limit:
-        url = queue.popleft()
-
-        if url in seen:
+def related_listings(html: str, page_url: str) -> list[str]:
+    result = set()
+    for node in HTMLParser(html).css("a[href]"):
+        parsed = urlparse(urljoin(page_url, node.attributes["href"]))
+        if parsed.hostname not in {"wattpad.com", "www.wattpad.com"}:
             continue
-        seen.add(url)
+        match = re.fullmatch(r"/stories/([a-zA-Z0-9-]+)", parsed.path)
+        if match and not find_policy_violations("wattpad", {"tags": [match[1]]}):
+            result.add(BASE_URL + parsed.path)
+    return sorted(result)
 
-        try:
-            html = fetch_html(client, url)
-        except Exception as exc:
-            stop_if_blocked(exc)
-            time.sleep(REQUEST_DELAY)
-            print("LISTING FAILED:", url, type(exc).__name__, exc)
-            continue
 
-        stories = extract_story_urls(html, url)
-        if not stories:
+def discover_candidates(
+    max_pages: int = MAX_LISTING_PAGES,
+    hints: dict | None = None,
+    cache_dir: Path | None = None,
+) -> dict[str, int]:
+    """Expand actual public listing links; category pages often lack pagination."""
+    hints = hints if hints is not None else {}
+    hits: dict[str, int] = {}
+    queue = deque(POPULAR_SEED_URLS)
+    queued = set(queue)
+    visited = 0
+    with DiscoveryClient(cache_dir) as client:
+        while queue and visited < max_pages:
+            url = queue.popleft()
+            visited += 1
+            try:
+                html = fetch_html(client, url)
+            except (httpx.HTTPError, ValueError) as exc:
+                stop_if_blocked(exc)
+                print("LISTING FAILED:", url, type(exc).__name__)
+                continue
+            urls = extract_story_urls(html, url)
+            for record in listing_records(extract_remix_context(html)):
+                identity = record.get("story_id", record.get("id"))
+                story_url = f"{BASE_URL}/story/{int(identity)}"
+                urls.add(story_url)
+                hints[story_url] = record
+            for story_url in sorted(urls):
+                hits[story_url] = hits.get(story_url, 0) + 1
+            for link in next_listing_page(html, url) + related_listings(html, url):
+                if link not in queued:
+                    queue.append(link)
+                    queued.add(link)
+            print(f"LISTING {visited}/{max_pages}: {len(hits)} stories; {url}", flush=True)
+    return hits
+
+
+def identity_key(title: str | None, author: str | None) -> tuple[str, str]:
+    def clean(value):
+        return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", value or "")).strip().casefold()
+    return clean(title), clean(author)
+
+
+@dataclass
+class ExistingCatalog:
+    urls: set[str] = field(default_factory=set)
+    identities: set[tuple[str, str]] = field(default_factory=set)
+
+    def add_url(self, url):
+        canonical = canonical_story_url(url) if isinstance(url, str) else None
+        if canonical:
+            self.urls.add(canonical)
+
+    def contains(self, url, title, author):
+        return (canonical_story_url(url) in self.urls
+                or identity_key(title, author) in self.identities)
+
+
+def database_rows(client, table: str, columns: str):
+    # Advance by actual response size: the server may cap pages below 1,000.
+    offset = 0
+    while True:
+        response = (client.table(table).select(columns).order("id")
+                    .range(offset, offset + 499).execute())
+        if not isinstance(response.data, list):
+            raise RuntimeError(f"Could not read {table}; refusing unchecked output")
+        if not response.data:
             break
-        pages.append(stories)
-
-        for next_url in extract_listing_links(html, url):
-            if next_url not in seen:
-                queue.append(next_url)
-
-        time.sleep(REQUEST_DELAY)
-
-    return pages
+        yield from response.data
+        offset += len(response.data)
 
 
-def discover_candidates() -> dict[str, int]:
-    """
-    Return {url: number_of_listing_pages_it_appeared_on}.
-    """
-    popularity_hits: dict[str, int] = {}
-
-    with DiscoveryClient() as client:
-        print("\n=== DISCOVERING POPULAR WATTPAD CANDIDATES ===")
-
-        for seed in POPULAR_SEED_URLS:
-            print("SEED:", seed)
-
-            stories = set().union(*crawl_listing(client, seed, MAX_PAGES_PER_SEED))
-            for url in sorted(stories):
-                popularity_hits[url] = popularity_hits.get(url, 0) + 1
-
-            print("Unique candidates so far:", len(popularity_hits))
-
-    print("Total discovered candidates:", len(popularity_hits))
-    return popularity_hits
+def load_existing_catalog(client=None) -> ExistingCatalog:
+    """Read all published and staged works, across sources. Never silently skip DB."""
+    if client is None:
+        from dotenv import load_dotenv
+        from supabase import create_client
+        load_dotenv(BACKEND / ".env")
+        url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SECRET_KEY")
+        if not url or not key:
+            raise RuntimeError("SUPABASE_URL and SUPABASE_SECRET_KEY are required for duplicate checks")
+        client = create_client(url, key)
+    existing = ExistingCatalog()
+    for row in database_rows(client, "novels", "id,title,author,reading_links"):
+        existing.identities.add(identity_key(row.get("title"), row.get("author")))
+        for link in row.get("reading_links") or []:
+            existing.add_url(link.get("url"))
+    for row in database_rows(client, "scrape_staging", "id,source,source_url,raw_payload"):
+        existing.add_url(row.get("source_url"))
+        payload = row.get("raw_payload") or {}
+        if payload.get("title"):
+            existing.identities.add(identity_key(payload.get("title"), payload.get("author")))
+        existing.add_url(payload.get("reading_url"))
+        if str(row.get("source", "")).casefold() == "wattpad" and str(payload.get("story_id")).isdigit():
+            existing.add_url(f"{BASE_URL}/story/{payload['story_id']}")
+    print(f"Existing inventory: {len(existing.urls)} Wattpad IDs, {len(existing.identities)} title/author pairs")
+    return existing
 
 
 # ---------------------------------------------------------------------
 # Embedded Wattpad metadata
 # ---------------------------------------------------------------------
-
-def normalize_text(value: str | None) -> str:
-    return re.sub(r"\s+", " ", (value or "").lower()).strip()
-
 
 def parse_count(value: Any) -> int | None:
     if value is None:
@@ -546,7 +610,8 @@ SEXUAL_DISCLOSURE = re.compile(
     r"\b(?:sex(?:ual)? (?:content|scenes?|themes|acts)|sexually explicit|"
     r"explicit sexual content|smut(?:ty)?|erotica?|nsfw|porn(?:ography|ographic)?|"
     r"hentai|ecchi|harem|bdsm|incest|sexual (?:assault|violence)|rape|"
-    r"(?:spicy|steamy|erotic) romance)\b",
+    r"(?:spicy|steamy|erotic) romance|(?:mature|adult|explicit) (?:content|scenes?|themes))\b"
+    r"|(?<!\w)(?:18|21)\s*\+",
     re.IGNORECASE,
 )
 NEGATED_DISCLOSURE = re.compile(
@@ -560,7 +625,7 @@ NEGATED_DISCLOSURE = re.compile(
 def description_disclosures(*texts: str) -> list[str]:
     reasons = []
     for text in texts:
-        text = re.sub(r"\s+", " ", text or "")
+        text = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text or ""))
         for match in SEXUAL_DISCLOSURE.finditer(text):
             prefix = text[max(0, match.start() - 70):match.start()]
             suffix = text[match.end():match.end() + 6]
@@ -581,6 +646,7 @@ def sexual_content_reasons(html: str, novel: dict) -> list[str]:
     for node in tree.css(".story-description, [data-testid='story-description'], div._66soR.waz33"):
         texts.append(node.text(separator=" ", strip=True))
     for record in story_records(extract_remix_context(html), novel["story_id"]):
+        reasons.extend(find_policy_violations("wattpad", record))
         # Mature is a conservative discovery exclusion, even if no tags say so.
         for key in ("mature", "isMature", "is_mature"):
             if record.get(key) is True or str(record.get(key)).casefold() in {"1", "true"}:
@@ -593,7 +659,47 @@ def sexual_content_reasons(html: str, novel: dict) -> list[str]:
     return list(dict.fromkeys(reasons))
 
 
-def scrape_and_score(popularity_hits: dict[str, int]) -> list[Candidate]:
+def readiness_reasons(html: str, novel: dict) -> list[str]:
+    """Conservative metadata checks to avoid wasting later profiling calls."""
+    reasons = []
+    records = story_records(extract_remix_context(html), novel["story_id"])
+    # Missing safety metadata is not evidence of an all-ages story.
+    if not any(record.get(key) is False or str(record.get(key)).casefold() in {"0", "false"}
+               for record in records for key in ("mature", "isMature", "is_mature")):
+        reasons.append("unverified-maturity")
+    if not any(isinstance(record.get("tags"), list) and record["tags"] for record in records):
+        reasons.append("missing-story-tags")
+    if len((novel.get("synopsis") or "").split()) < 30:
+        reasons.append("insufficient-synopsis")
+    parts = [parse_count(record.get("numParts", record.get("part_count"))) for record in records]
+    known_parts = [part for part in parts if part is not None]
+    if max(known_parts or [novel.get("chapter_count") or 0]) < 5:
+        reasons.append("fewer-than-five-parts")
+    non_novel_tags = {
+        "poetry", "poem", "poems", "oneshot", "oneshots", "shortstory", "shortstories",
+        "artbook", "artbooks", "bookcovers", "roleplay", "roleplays", "nonfiction",
+        "bookrecommendations", "readinglist", "writingtips",
+    }
+    labels = [*novel.get("genres", []), *novel.get("tags", [])]
+    labels.extend(tag for record in records for tag in record.get("tags", []))
+    if any(re.sub(r"[\W_]+", "", label.casefold()) in non_novel_tags
+           for label in labels if isinstance(label, str)):
+        reasons.append("non-novel-format")
+    return reasons
+
+
+def scrape_and_score(
+    popularity_hits: dict[str, int], existing: ExistingCatalog | None = None,
+    hints: dict | None = None, cache_dir: Path | None = None,
+    eligible_goal: int | None = None, rejections: list | None = None,
+) -> list[Candidate]:
+    existing = existing or ExistingCatalog()
+    hints = hints or {}
+    rejections = rejections if rejections is not None else []
+
+    def reject(url, reasons):
+        rejections.append({"url": url, "reasons": reasons})
+
     unique_hits: dict[str, int] = {}
     for url, hits in popularity_hits.items():
         canonical = canonical_story_url(url)
@@ -602,25 +708,49 @@ def scrape_and_score(popularity_hits: dict[str, int]) -> list[Candidate]:
     candidates: list[Candidate] = []
     consecutive_server_errors = 0
     print(f"\n=== SCRAPING AND CLASSIFYING {len(unique_hits)} CANDIDATES ===")
-    with DiscoveryClient() as client:
-        for index, (url, hits) in enumerate(unique_hits.items(), start=1):
+    ordered = sorted(unique_hits, key=lambda url: (
+        parse_count(hints.get(url, {}).get("readCount")) or 0, unique_hits[url], url,
+    ), reverse=True)
+    with DiscoveryClient(cache_dir) as client:
+        for index, url in enumerate(ordered, start=1):
+            hits = unique_hits[url]
+            if url in existing.urls:
+                reject(url, ["already-in-inventory"])
+                continue
+            hint = hints.get(url, {})
+            preliminary = find_policy_violations("wattpad", hint)
+            if hint.get("mature") is True:
+                preliminary.append("listing:mature")
+            preliminary.extend(description_disclosures(hint.get("description", "")))
+            if preliminary:
+                reject(url, preliminary)
+                continue
             print(f"[{index}/{len(unique_hits)}] {url}")
             try:
                 html = fetch_html(client, url)
                 consecutive_server_errors = 0
                 novel = parse_wattpad(html, url)
-                if not novel.get("title") or not novel.get("author"):
+                if (not isinstance(novel.get("title"), str) or not novel["title"].strip()
+                        or not isinstance(novel.get("author"), str) or not novel["author"].strip()
+                        or canonical_story_url(f"{BASE_URL}/story/{novel.get('story_id')}") != url):
+                    reject(url, ["incomplete-or-mismatched-metadata"])
                     print("SKIPPED: incomplete story metadata")
                     continue
-                violations = sexual_content_reasons(html, novel)
+                if existing.contains(url, novel["title"], novel["author"]):
+                    reject(url, ["already-in-inventory"])
+                    continue
+                violations = sexual_content_reasons(html, novel) + readiness_reasons(html, novel)
                 if violations:
+                    reject(url, violations)
                     print(f"SKIPPED: {novel['title']!r} (content policy: {violations})")
                     continue
                 reads, votes, comments = extract_story_metrics(html, novel["story_id"])
                 if reads is None or reads < MIN_READ_COUNT:
+                    reject(url, ["insufficient-or-missing-reads"])
                     print(f"SKIPPED: {novel['title']!r} (reads={reads})")
                     continue
                 if votes is not None and votes < MIN_VOTE_COUNT:
+                    reject(url, ["insufficient-votes"])
                     print(f"SKIPPED: {novel['title']!r} (votes={votes})")
                     continue
                 score, reasons = score_popularity(
@@ -631,10 +761,14 @@ def scrape_and_score(popularity_hits: dict[str, int]) -> list[Candidate]:
                 candidates.append(Candidate(
                     url=url, story_id=novel["story_id"], title=novel["title"],
                     synopsis=novel.get("synopsis"), genres=novel["genres"],
+                    author=novel["author"],
                     tags=novel["tags"], read_count=reads, vote_count=votes,
                     comment_count=comments, popularity_hits=hits,
                     popularity_score=score, quality_reasons=reasons,
                 ))
+                print(f"ELIGIBLE: {len(candidates)}; reads={reads}", flush=True)
+                if eligible_goal and len(select_popular(candidates, eligible_goal)) >= eligible_goal:
+                    break
             except Exception as exc:
                 if isinstance(exc, httpx.HTTPStatusError) and 500 <= exc.response.status_code < 600:
                     # An individual broken novel must not discard the batch.
@@ -646,100 +780,70 @@ def scrape_and_score(popularity_hits: dict[str, int]) -> list[Candidate]:
                     consecutive_server_errors = 0
                     stop_if_blocked(exc)
                 print("FAILED:", type(exc).__name__, exc)
-            finally:
-                time.sleep(REQUEST_DELAY)
+                reject(url, [f"fetch-or-parse:{type(exc).__name__}"])
     return candidates
 
 
 # ---------------------------------------------------------------------
-# Popularity-first, genre-diverse selection
+# Popularity selection
 # ---------------------------------------------------------------------
 
 def popularity_rank(candidate: Candidate) -> tuple:
-    return (candidate.read_count or 0, candidate.vote_count or 0, candidate.comment_count or 0, candidate.popularity_score, -(candidate.story_id or 0))
+    return (
+        candidate.read_count or 0, candidate.vote_count or 0,
+        candidate.comment_count or 0, candidate.popularity_score,
+        -(candidate.story_id or 0),
+    )
 
 
-def candidate_genres(candidate: Candidate) -> set[str]:
-    return set(candidate.genres)
-
-
-def select_popular_diverse(
-    candidates: list[Candidate], target: int = TARGET,
-) -> list[Candidate]:
-    """Keep a popular core and use a bounded share of seats for genre coverage."""
-    if target <= 0:
-        return []
-    ranked = sorted(candidates, key=popularity_rank, reverse=True)
-    unique: dict[str, Candidate] = {}
-    for candidate in ranked:
-        key = str(candidate.story_id) if candidate.story_id is not None else (
-            canonical_story_url(candidate.url) or candidate.url
-        )
-        unique.setdefault(key, candidate)
-    ranked = list(unique.values())
-    if len(ranked) <= target:
-        return ranked
-
-    diversity_seats = min(target - 1, math.floor(target * DIVERSITY_SHARE))
-    selected = ranked[:target - diversity_seats]
-    selected_urls = {c.url for c in selected}
-    counts = Counter(genre for c in selected for genre in candidate_genres(c))
-    cutoff = max(MIN_READ_COUNT, (ranked[target - 1].read_count or 0)
-                 * DIVERSITY_POPULARITY_RATIO)
-    pools: dict[str, list[Candidate]] = {}
-    for candidate in ranked[len(selected):]:
-        if (candidate.read_count or 0) < cutoff:
+def select_popular(candidates: list[Candidate], target: int = TARGET) -> list[Candidate]:
+    """Strict reads-first ranking, deduplicated by story ID and title/author."""
+    selected = []
+    seen_urls, seen_identities = set(), set()
+    for candidate in sorted(candidates, key=popularity_rank, reverse=True):
+        url = canonical_story_url(candidate.url)
+        identity = identity_key(candidate.title, candidate.author)
+        if url in seen_urls or identity in seen_identities:
             continue
-        for genre in sorted(candidate_genres(candidate)):
-            pools.setdefault(genre, []).append(candidate)
-
-    while len(selected) < target:
-        options = []
-        for genre, pool in pools.items():
-            while pool and pool[0].url in selected_urls:
-                pool.pop(0)
-            if pool:
-                options.append((genre, pool[0]))
-        if not options:
-            break
-        _, candidate = min(options, key=lambda item: (
-            counts[item[0]], tuple(-value for value in popularity_rank(item[1])), item[0],
-        ))
-        selected.append(candidate)
-        selected_urls.add(candidate.url)
-        counts.update(candidate_genres(candidate))
-
-    for candidate in ranked:
         if len(selected) >= target:
             break
-        if candidate.url not in selected_urls:
-            selected.append(candidate)
-            selected_urls.add(candidate.url)
-    return sorted(selected, key=popularity_rank, reverse=True)
+        selected.append(candidate)
+        seen_urls.add(url)
+        seen_identities.add(identity)
+    return selected
 
 
 # ---------------------------------------------------------------------
 # Output
 # ---------------------------------------------------------------------
 
-def write_outputs(selected: list[Candidate], all_candidates: list[Candidate]) -> None:
+def write_outputs(
+    selected: list[Candidate], all_candidates: list[Candidate],
+    output_dir: Path = BACKEND, target: int = TARGET,
+) -> None:
+    if len(selected) != target or len(select_popular(selected, target)) != target:
+        raise RuntimeError(f"Exactly {target} unique eligible stories are required; outputs preserved")
+    output_dir.mkdir(parents=True, exist_ok=True)
     urls = [candidate.url for candidate in selected]
 
-    with open("popular_wattpad_urls.txt", "w", encoding="utf-8") as file:
+    with (output_dir / "popular_wattpad_urls.txt.pending").open("w", encoding="utf-8", newline="\n") as file:
         json.dump(urls, file, indent=2)
+        file.write("\n")
 
     selected_urls = {candidate.url for candidate in selected}
 
     with open(
-        "popular_wattpad_audit.csv", "w", newline="", encoding="utf-8"
+        output_dir / "popular_wattpad_audit.csv.pending", "w", newline="", encoding="utf-8"
     ) as file:
         writer = csv.DictWriter(
             file,
+            lineterminator="\n",
             fieldnames=[
                 "selected",
                 "url",
                 "story_id",
                 "title",
+                "author",
                 "popularity_score",
                 "read_count",
                 "vote_count",
@@ -763,6 +867,7 @@ def write_outputs(selected: list[Candidate], all_candidates: list[Candidate]) ->
                 "url": candidate.url,
                 "story_id": candidate.story_id,
                 "title": candidate.title,
+                "author": candidate.author,
                 "popularity_score": candidate.popularity_score,
                 "read_count": candidate.read_count,
                 "vote_count": candidate.vote_count,
@@ -775,54 +880,88 @@ def write_outputs(selected: list[Candidate], all_candidates: list[Candidate]) ->
                 ),
                 "synopsis": candidate.synopsis,
             })
+    # Only promote complete artifacts. A shortfall never overwrites the old list.
+    for name in ("popular_wattpad_audit.csv", "popular_wattpad_urls.txt"):
+        (output_dir / (name + ".pending")).replace(output_dir / name)
 
 
-def main() -> None:
-    popularity_hits = discover_candidates()
-
-    if len(popularity_hits) < MIN_DISCOVERED:
-        print(
-            f"\nNOTE: only discovered {len(popularity_hits)} candidate URLs "
-            f"(target pool: {MIN_DISCOVERED}). Continuing with what was found."
+def main(argv=None) -> None:
+    global REQUEST_DELAY
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", type=int, default=TARGET)
+    parser.add_argument("--listing-pages", type=int, default=MAX_LISTING_PAGES,
+                        help="Maximum related listing pages to explore (default: 400)")
+    parser.add_argument("--eligible-pool", type=int, default=None,
+                        help="Stop after this many eligible works; default: 1.25 times target. "
+                             "Use 0 to inspect every discovered candidate.")
+    parser.add_argument("--output-dir", type=Path, default=BACKEND)
+    parser.add_argument("--cache-dir", type=Path, default=CACHE_DIR,
+                        help="Successful public HTML cached for 24 hours; reruns resume cheaply")
+    parser.add_argument("--request-delay", type=float, default=REQUEST_DELAY,
+                        help="Seconds before each uncached request (default: 2)")
+    parser.add_argument("--exclude-file", type=Path, action="append", default=[],
+                        help="Additional JSON URL arrays to exclude")
+    args = parser.parse_args(argv)
+    if args.target <= 0 or args.listing_pages <= 0:
+        parser.error("target and listing-pages must be positive")
+    if not math.isfinite(args.request_delay) or args.request_delay < 0:
+        parser.error("request-delay must be finite and nonnegative")
+    REQUEST_DELAY = args.request_delay
+    goal = args.eligible_pool if args.eligible_pool is not None else math.ceil(args.target * 1.25)
+    if goal and goal < args.target:
+        parser.error("eligible-pool must be zero or at least target")
+    existing = load_existing_catalog()
+    # Prior exported recommendations are excluded as well as DB inventory.
+    previous = args.output_dir / "popular_wattpad_urls.txt"
+    exclusions = [*args.exclude_file, *([previous] if previous.exists() else [])]
+    for path in exclusions:
+        urls = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(urls, list) or not all(isinstance(url, str) for url in urls):
+            raise ValueError(f"Expected a JSON URL array: {path}")
+        for url in urls:
+            existing.add_url(url)
+    hints: dict = {}
+    rejections: list = []
+    try:
+        hits = discover_candidates(args.listing_pages, hints, args.cache_dir)
+        candidates = scrape_and_score(hits, existing, hints, args.cache_dir, goal, rejections)
+    except (DiscoveryChallengeError, httpx.HTTPStatusError) as exc:
+        retry_after = (exc.response.headers.get("retry-after")
+                       if isinstance(exc, httpx.HTTPStatusError) else None)
+        detail = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else "browser challenge"
+        args.cache_dir.mkdir(parents=True, exist_ok=True)
+        (args.cache_dir / "last-run.json").write_text(json.dumps({
+            "status": "blocked", "reason": detail, "retry_after": retry_after,
+            "rejections": rejections,
+        }, indent=2) + "\n", encoding="utf-8")
+        raise RuntimeError(
+            f"Wattpad stopped discovery ({detail}). Existing outputs preserved; cached pages retained. "
+            + (f"Retry-After: {retry_after}. " if retry_after else "")
+            + "Wait before rerunning; increase --request-delay if rate limited."
+        ) from None
+    # Catalog may have changed during a long crawl. Recheck immediately before export.
+    refreshed = load_existing_catalog()
+    candidates = [candidate for candidate in candidates
+                  if not refreshed.contains(candidate.url, candidate.title, candidate.author)]
+    selected = select_popular(candidates, args.target)
+    args.cache_dir.mkdir(parents=True, exist_ok=True)
+    report = {
+        "target": args.target, "discovered": len(hits), "eligible": len(candidates),
+        "selected": len(selected), "rejections": rejections,
+        "ranking": "Reads, votes, comments; most popular among verified candidates",
+        "screening": "Shared tag policy, mature flags and description disclosures; metadata only",
+    }
+    (args.cache_dir / "last-run.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if len(selected) != args.target:
+        raise RuntimeError(
+            f"Only {len(selected)}/{args.target} new eligible novels found. Existing outputs preserved. "
+            "Increase --listing-pages and rerun; successful pages are cached for 24 hours."
         )
-
-    candidates = scrape_and_score(popularity_hits)
-
-    selected = select_popular_diverse(candidates, target=TARGET)
-
-    if not selected:
-        raise RuntimeError("No eligible novels found; existing outputs were preserved.")
-    write_outputs(selected, candidates)
-
-    genre_counts = Counter(genre for c in selected for genre in candidate_genres(c))
-
-    print(
-        f"\n=== SELECTED {len(selected)} WATTPAD STORIES "
-        f"(target: {TARGET}, tolerance: +/-{TARGET_TOLERANCE}) ==="
-    )
-
-    if len(selected) < MIN_TARGET:
-        print(
-            "WARNING: Fewer than the minimum acceptable number of stories "
-            "passed the sexual-content and popularity filters. The output "
-            "is intentionally not padded with weaker candidates."
-        )
-
-    print("\nGenre coverage (novels can count in multiple genres):")
-    for genre, count in genre_counts.most_common():
-        print(f"  {genre:<20} {count}")
-
-    for rank, candidate in enumerate(selected, start=1):
-        print(
-            f"{rank:03d} pop={candidate.popularity_score:6.1f} "
-            f"reads={candidate.read_count} votes={candidate.vote_count} "
-            f"genres={candidate.genres} {candidate.title}"
-        )
-        print(candidate.url)
-
-    print("\nWrote:")
-    print("  popular_wattpad_urls.txt")
-    print("  popular_wattpad_audit.csv")
+    write_outputs(selected, candidates, args.output_dir, args.target)
+    print(f"Wrote exactly {len(selected)} new Wattpad stories to {args.output_dir}")
+    print(f"Reads range: {selected[-1].read_count:,} to {selected[0].read_count:,}")
+    print("Metadata screening cannot certify undisclosed content or guarantee Gemini profiling acceptance.")
 
 
 if __name__ == "__main__":

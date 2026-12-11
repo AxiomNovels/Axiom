@@ -262,7 +262,69 @@
   .definition-trait-steps { justify-content: flex-start; }
 }
 
-#reports-results article, #report-detail section { overflow-wrap: anywhere; }
-#reports-results article > p, #report-detail p { white-space: pre-wrap; }
-#report-detail form label { display: grid; gap: 8px; margin: 16px 0; }
-#report-detail textarea { width: 100%; box-sizing: border-box; }
+/* Community reports: quiet plum cards, warm status accents, and room to read. */
+.report-page { max-width: 1040px; }
+.report-page .admin-heading { margin-bottom: 24px; }
+.report-back { display: inline-block; margin-bottom: 28px; color: var(--muted); font-size: 13px; text-decoration: none; }
+.report-back:hover { color: var(--ink); }
+.report-page > .report-feedback { margin: 24px 0; }
+.report-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.report-section-heading > div { min-width: 0; }
+.report-section-heading :is(h2, h3) { margin: 0; letter-spacing: -.025em; }
+.report-section-heading h2 { font-size: 25px; }
+.report-section-heading h3 { font-size: 18px; }
+.report-section-heading .eyebrow { margin: 0 0 9px; }
+.report-section-heading .admin-intro { margin: 10px 0 0; }
+.report-section-heading > button { flex-shrink: 0; }
+#reports-results { display: grid; gap: 16px; margin-top: 24px; }
+.report-queue-card, .report-context, .report-review-card { min-width: 0; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, #39204466, #170e21cc); overflow-wrap: anywhere; }
+.report-queue-card { transition: border-color .15s; }
+.report-queue-card:hover { border-color: var(--line-strong); }
+.report-badge { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid var(--line); border-radius: 30px; padding: 6px 11px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.report-badge.is-open { color: #e6c591; border-color: #c9a66b40; background: var(--gold-soft); }
+.report-badge.is-reviewed { color: #abd4c0; border-color: #5f9b824d; background: var(--verdant-soft); }
+.report-badge.is-dismissed { color: #c8bdd5; background: #ffffff08; }
+.report-quote { margin: 18px 0; padding: 17px 20px; border: 1px solid #d8b4fe12; border-left: 3px solid #a26ab775; border-radius: 0 10px 10px 0; background: #0c071266; color: #e4d5e7; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.8; }
+.report-preview { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.report-queue-footer, .report-review-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.report-queue-meta { display: grid; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.report-queue-meta > span:first-child { color: #d3bfdc; }
+.report-source { flex-shrink: 0; color: #d8b0ec; font-size: 12px; text-decoration: none; border-bottom: 1px solid #b987da50; padding: 6px 0; }
+.report-source:hover { color: var(--ink); border-color: var(--focus); }
+.report-empty { padding: 42px 24px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; font-size: 14px; line-height: 1.7; }
+.report-empty h3 { margin: 14px 0 6px; color: var(--ink); font-size: 20px; }
+.report-empty p { max-width: 410px; margin: 0 auto; }
+.report-empty-mark { display: grid; place-items: center; width: 44px; height: 44px; margin: auto; border: 1px solid #5f9b824d; border-radius: 50%; color: #abd4c0; background: var(--verdant-soft); font-size: 20px; }
+.report-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 24px 0; }
+.report-metadata dt, .report-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 11px; font-weight: 500; }
+.report-metadata dd { margin: 0; font-size: 13px; line-height: 1.7; }
+.report-metadata .report-id { color: var(--dim); font-size: 11px; }
+.report-quote.is-deleted { color: var(--muted); font-style: italic; border-left-color: var(--line-strong); }
+.report-list-heading { font-size: 20px; margin: 32px 0 16px; letter-spacing: -.025em; }
+.report-review-card { margin-bottom: 20px; }
+.report-byline { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 10px 0 24px; }
+.report-reason { border-top: 1px solid var(--line); padding-top: 20px; margin-bottom: 24px; }
+.report-reason strong { color: #e1c598; font-size: 15px; font-weight: 500; }
+.report-reason p { white-space: pre-wrap; color: var(--muted); font-size: 13px; line-height: 1.8; margin: 9px 0 0; }
+.report-audit { color: var(--muted); font-size: 12px; margin: 20px 0; }
+.report-audit summary { cursor: pointer; padding: 5px 0; }
+.report-review-form { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr); align-items: start; gap: 20px; padding-top: 22px; border-top: 1px solid var(--line); }
+.report-review-form label { display: grid; gap: 9px; color: var(--muted); font-size: 12px; }
+.report-review-form :is(textarea, select) { width: 100%; }
+.report-review-form textarea { padding: 12px 14px; resize: vertical; min-height: 96px; border: 1px solid var(--line); border-radius: 8px; background: #0b0711; color: var(--ink); font: inherit; font-size: 14px; line-height: 1.6; }
+.report-review-form textarea::placeholder { color: var(--dim); }
+.admin-page textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.report-review-footer { grid-column: 1 / -1; }
+.report-review-footer button { margin-left: auto; }
+@media (max-width: 700px) {
+  .admin-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+  .admin-tabs button { flex: 0 0 auto; white-space: nowrap; }
+  .report-page { margin-top: 30px; padding-inline: 16px; }
+  .report-page .admin-heading { align-items: start; flex-direction: column; gap: 12px; }
+  #reports-panel { padding: 20px 16px; }
+  .report-queue-card, .report-context, .report-review-card { padding: 20px 16px; }
+  .report-section-heading { flex-wrap: wrap; }
+  .report-queue-footer { align-items: start; flex-direction: column; gap: 12px; }
+  .report-metadata, .report-review-form { grid-template-columns: minmax(0, 1fr); }
+  .report-quote { padding: 14px; }
+}
