@@ -54,7 +54,6 @@ function renderSiteFooter() {
         <nav class="site-footer-nav" aria-label="Footer navigation">
           <h2>Explore Axiom</h2>
           <a href="/finder.html">Series finder</a>
-          ${isHomePage ? "" : '<a href="/quiz/">Protagonist quiz</a>'}
           <a href="/mission.html">Our mission</a>
           <a href="/team.html">Meet the team</a>
         </nav>
