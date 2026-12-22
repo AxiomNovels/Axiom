@@ -690,7 +690,11 @@ function updateAccountNav() {
       uploadNovelLink.setAttribute("data-upload-novel-link", "");
       uploadNovelLink.textContent = "Upload a novel";
 
-      popover.append(popoverHeader, manageProfileLink, activityLink, friendsLink, uploadNovelLink, logoutButton);
+      const followedCommentsLink = document.createElement("a");
+      followedCommentsLink.href = "/followed-comments.html";
+      followedCommentsLink.className = "account-popover-link";
+      followedCommentsLink.textContent = "Followed comments";
+      popover.append(popoverHeader, manageProfileLink, activityLink, followedCommentsLink, friendsLink, uploadNovelLink, logoutButton);
       accountMenu.append(accountTrigger, popover);
       userActions.appendChild(accountMenu);
     }
@@ -1266,5 +1270,49 @@ function createCommentReportButton(scope, kind, id) {
     });
     document.body.append(dialog); dialog.showModal();
   });
+  return button;
+}
+
+// Follow state is private and refreshed whenever the comment menu opens.
+function createCommentFollowButton(scope, kind, id) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Follow comment";
+  let following = false;
+  let loaded = false;
+  let busy = false;
+  const endpoint = `${API_BASE}/api/comment-follows/${scope}_${kind}/${encodeURIComponent(id)}`;
+  async function request(method) {
+    const response = await authFetch(endpoint, { method });
+    if (response.status === 401) { window.location.href = "/login.html"; return null; }
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Couldn't update followed comments.");
+    following = result.following;
+    loaded = true;
+    button.textContent = following ? "Unfollow comment" : "Follow comment";
+    button.setAttribute("aria-pressed", String(following));
+    return result;
+  }
+  button.addEventListener("click", async () => {
+    if (!getAccessToken()) { window.location.href = "/login.html"; return; }
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    try {
+      if (!loaded && !await request("GET")) return;
+      await request(following ? "DELETE" : "PUT");
+    } catch (error) { alert(error.message); }
+    finally { busy = false; button.disabled = false; }
+  });
+  // The button is attached to its menu before the user can open it.
+  queueMicrotask(() => button.closest("details")?.addEventListener("toggle", async (event) => {
+    if (!event.target.open || busy || !getAccessToken()) return;
+    busy = true;
+    button.disabled = true;
+    loaded = false;
+    try { await request("GET"); }
+    catch { button.textContent = "Retry follow status"; }
+    finally { busy = false; button.disabled = false; }
+  }));
   return button;
 }

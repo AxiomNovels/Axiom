@@ -756,7 +756,7 @@ function createMoreActions({ isOwner, onEdit, onDelete, item, kind }) {
     panel.appendChild(document.createElement("hr"));
   }
 
-  const follow = createPlaceholderAction("Follow comment");
+  const follow = createCommentFollowButton("novel", kind, item.id);
   follow.dataset.menuAction = "follow";
   follow.setAttribute("role", "menuitem");
   const report = createCommentReportButton("novel", kind, item.id);

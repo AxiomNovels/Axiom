@@ -1,5 +1,10 @@
 # Comment inbox notifications
 
+For followed threads and like notifications, apply the additional
+[comment following migration](COMMENT_FOLLOWS.md) last. The behavior below
+describes the base migration; the extension also notifies comment followers and
+authors whose comments receive likes.
+
 Apply `database/comment_notifications.sql` in Supabase after `reviews.sql`,
 `review_replies.sql`, and the existing production schemas for `profiles`,
 `reading_lists` (including `visibility`), `reading_list_reviews`,

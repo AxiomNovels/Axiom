@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Followed comments | Axiom</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/novel.css">
+  </head>
+  <body>
+    <header class="site-header home-header">
+      <a class="brand" href="/" aria-label="Axiom home">
+        <img src="/assets/axiom-mark.png" alt="" class="brand-logo">
+        <img src="/assets/axiom-wordmark.png" alt="" class="brand-wordmark">
+      </a>
+      <nav class="nav-links reader-nav" aria-label="Primary navigation">
+        <a href="/finder.html">Finder</a>
+        <a href="/readers.html">Readers</a>
+        <a href="/popular.html">Popular</a>
+      </nav>
+      <form class="top-search-form search-form" action="/search.html" method="get" aria-label="Search novels">
+        <label for="novel-search">Search novels</label>
+        <div class="search-row">
+          <input id="novel-search" name="q" type="search" placeholder="Search novels, authors, keywords...">
+          <button type="submit" aria-label="Search">Search</button>
+        </div>
+      </form>
+      <nav class="nav-links account-nav" aria-label="Account navigation">
+        <div class="guest-actions" data-guest-actions>
+          <a href="/login.html">Log in</a>
+          <a class="nav-cta" href="/signup.html">Sign up</a>
+        </div>
+        <div class="user-actions is-hidden" data-user-actions>
+          <span class="user-greeting" data-user-greeting></span>
+          <button class="logout-button" type="button" data-logout-button>Log out</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="inbox-page">
+      <section class="search-results-heading">
+        <p class="eyebrow">Only you can see this list</p>
+        <h1>Followed comments</h1>
+        <p>Get inbox and email notifications when someone replies in a discussion you follow.</p>
+      </section>
+      <p data-follow-status role="status">Loading followed comments...</p>
+      <section class="inbox-list" data-follow-list aria-label="Your followed comments"></section>
+      <div class="follow-pagination">
+        <button type="button" data-follow-previous hidden>Previous</button>
+        <button type="button" data-follow-next hidden>Next</button>
+      </div>
+    </main>
+
+    <script src="/runtime-config.js"></script><script src="/script.js"></script>
+    <script src="/followed-comments.js"></script>
+  </body>
+</html>

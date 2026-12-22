@@ -165,7 +165,7 @@ function createNotificationCard(notification) {
     body.appendChild(extras);
   }
 
-  if (["comment_reply", "reading_list_comment"].includes(notification.type)) {
+  if (["comment_reply", "reading_list_comment", "followed_comment_reply", "comment_like"].includes(notification.type)) {
     const data = notification.data || {};
     let destination;
     if (data.reading_list_id && data.owner_id) {
