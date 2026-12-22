@@ -4385,7 +4385,7 @@ button {
 .followed-comment-actions, .follow-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
 
 /* A quiet reading space for privately followed conversations. */
-.followed-comments-page.inbox-page { max-width: 880px; padding-top: 56px; }
+.followed-comments-page.inbox-page { padding-top: 56px; }
 .followed-comments-heading { padding: 28px 30px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(125deg, #58306444, #1b1024aa); }
 .followed-comments-heading .eyebrow { color: var(--gold); font-size: .68rem; letter-spacing: .14em; }
 .followed-comments-heading h1 { margin: 12px 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; }
