@@ -54,6 +54,7 @@ declare
   notice_body text;
   notice_data jsonb;
   follower_ids uuid[] := array[]::uuid[];
+  followed_author text;
 begin
   -- UPDATE is used only for adding a comment to a rating-only list review.
   -- Ordinary edits, retries of the same upsert, and rating changes are silent.
@@ -169,8 +170,37 @@ begin
     elsif recipient = any(coalesce(follower_ids, array[]::uuid[])) then
       notice_type := 'followed_comment_reply';
       notice_subject := 'New reply to a followed comment';
-      notice_body := sender_name || ' replied in a discussion you follow on "'
-        || coalesce(context_name, 'Untitled') || '".';
+      -- Choose the closest followed ancestor when several subscriptions match.
+      execute format($query$
+        with recursive ancestors as (
+          select id, parent_reply_id, user_id, 0 as depth from public.%I
+            where id = $1 and review_id = $2
+          union all
+          select p.id, p.parent_reply_id, p.user_id, a.depth + 1
+            from public.%I p join ancestors a on p.id = a.parent_reply_id
+            where p.review_id = $2
+        ), candidates as (
+          select a.user_id, a.depth from ancestors a
+            join public.comment_follows f on f.target_id = a.id
+            where f.user_id = $3 and f.target_type = $4
+          union all
+          select r.user_id, 2147483647 from public.%I r
+            join public.comment_follows f on f.target_id = r.id
+            where r.id = $2 and f.user_id = $3 and f.target_type = $5
+        ) select coalesce(p.username, 'A reader') from candidates c
+          left join public.profiles p on p.id = c.user_id
+          order by c.depth limit 1
+      $query$,
+        case when list_id is null then 'review_replies' else 'reading_list_review_replies' end,
+        case when list_id is null then 'review_replies' else 'reading_list_review_replies' end,
+        case when list_id is null then 'reviews' else 'reading_list_reviews' end
+      ) into followed_author using new.parent_reply_id, new.review_id, recipient,
+        case when list_id is null then 'novel_reply' else 'list_reply' end,
+        case when list_id is null then 'novel_review' else 'list_review' end;
+      notice_body := sender_name || ' replied to a comment you followed, posted by "'
+        || coalesce(followed_author, 'A reader') || '" on "'
+        || coalesce(context_name, 'Untitled') || '"'
+        || case when list_id is null then ' novel.' else ' reading list.' end;
     else
       notice_type := 'reading_list_comment';
       notice_subject := 'New comment on your reading list';
