@@ -24,6 +24,8 @@ export async function checkCommentFollows(db, apply, owner, reader) {
   await reply(100);
   assert.deepEqual((await notices()).map(n => n.user_id), [owner,follower]);
   assert.equal((await notices())[1].type, 'followed_comment_reply');
+  assert.match((await notices())[1].body, /Reader replied to a comment you followed, posted by .* on "Another novel" novel\./);
+  assert.equal((await db.query('select body from public.notification_email_queue where user_id=$1',[follower])).rows[0].body,(await notices())[1].body);
   assert.equal((await db.query('select count(*)::int n from public.notification_email_queue')).rows[0].n, 2);
   await clear();
   await follow('novel_reply',100);
