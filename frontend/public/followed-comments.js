@@ -18,12 +18,16 @@
       for (const item of result.items) {
         const card = document.createElement("article");
         card.className = "followed-comment-card";
+        card.classList.toggle("is-unavailable", Boolean(item.unavailable));
+        const label = document.createElement("p");
+        label.className = "followed-comment-label";
+        label.textContent = item.unavailable ? "Unavailable discussion" : "Following this conversation";
         const heading = document.createElement("h2");
         heading.textContent = item.unavailable ? "Comment unavailable" : item.title;
         const text = document.createElement("p");
         text.className = "followed-comment-text";
         text.textContent = item.unavailable ? "This comment was removed or you no longer have access." : item.comment;
-        card.append(heading, text);
+        card.append(label, heading, text);
         const actions = document.createElement("div");
         actions.className = "followed-comment-actions";
         if (item.url) {

@@ -1274,9 +1274,16 @@ function createCommentReportButton(scope, kind, id) {
 }
 
 // Follow state is private and refreshed whenever the comment menu opens.
+document.addEventListener("click", (event) => {
+  document.querySelectorAll(".review-more-actions[open]").forEach((menu) => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+}, true);
+
 function createCommentFollowButton(scope, kind, id) {
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "comment-follow-button";
   button.textContent = "Follow comment";
   let following = false;
   let loaded = false;

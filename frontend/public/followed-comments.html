@@ -40,18 +40,18 @@
       </nav>
     </header>
 
-    <main class="inbox-page">
-      <section class="search-results-heading">
+    <main class="inbox-page followed-comments-page">
+      <section class="search-results-heading followed-comments-heading">
         <p class="eyebrow">Only you can see this list</p>
         <h1>Followed comments</h1>
         <p>Get inbox and email notifications when someone replies in a discussion you follow.</p>
       </section>
-      <p data-follow-status role="status">Loading followed comments...</p>
+      <p data-follow-status role="status" aria-live="polite">Loading followed comments...</p>
       <section class="inbox-list" data-follow-list aria-label="Your followed comments"></section>
-      <div class="follow-pagination">
+      <nav class="follow-pagination" aria-label="Followed comment pages">
         <button type="button" data-follow-previous hidden>Previous</button>
         <button type="button" data-follow-next hidden>Next</button>
-      </div>
+      </nav>
     </main>
 
     <script src="/runtime-config.js"></script><script src="/script.js"></script>

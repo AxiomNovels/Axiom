@@ -4383,3 +4383,35 @@ button {
 .followed-comment-card h2 { font-size: 1.15rem; margin-top: 0; }
 .followed-comment-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .followed-comment-actions, .follow-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
+
+/* A quiet reading space for privately followed conversations. */
+.followed-comments-page.inbox-page { max-width: 880px; padding-top: 56px; }
+.followed-comments-heading { padding: 28px 30px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(125deg, #58306444, #1b1024aa); }
+.followed-comments-heading .eyebrow { color: var(--gold); font-size: .68rem; letter-spacing: .14em; }
+.followed-comments-heading h1 { margin: 12px 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; }
+.followed-comments-heading > p:last-child { max-width: 550px; margin-bottom: 0; font-size: .9rem; line-height: 1.8; color: var(--muted); }
+.followed-comments-page [data-follow-status] { margin: 24px 4px 18px; color: var(--muted); font-size: .8rem; line-height: 1.7; }
+.followed-comments-page .inbox-list { gap: 18px; }
+.followed-comment-card { padding: 26px; border-radius: 16px; background: linear-gradient(135deg, #35203e99, #160d20dd); box-shadow: 0 8px 24px #00000016; }
+.followed-comment-label { margin: 0 0 10px; color: var(--gold); font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.followed-comment-card h2 { margin: 0; color: var(--ink); font-size: 1.35rem; line-height: 1.4; overflow-wrap: anywhere; }
+.followed-comment-text { margin: 20px 0; padding: 16px 20px; border-left: 2px solid #b782cc66; border-radius: 0 10px 10px 0; background: #0b061244; color: #ddcfe2; font-size: .88rem; line-height: 1.85; }
+.followed-comment-card.is-unavailable .followed-comment-label { color: var(--muted); }
+.followed-comment-card.is-unavailable .followed-comment-text { color: var(--muted); border-left-color: var(--line); }
+.followed-comment-actions { justify-content: space-between; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+.followed-comment-actions a { color: #d8b0ec; font-size: .8rem; font-weight: 600; text-decoration: none; padding: 8px 0; }
+.followed-comment-actions a::after { content: ' ↗'; margin-left: 6px; }
+.followed-comment-actions a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.followed-comments-page :is(.followed-comment-actions, .follow-pagination) button { width: auto; min-height: 40px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 9px; background: #ffffff04; color: var(--muted); box-shadow: none; font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; }
+.followed-comment-actions button { margin-left: auto; }
+.followed-comments-page :is(.followed-comment-actions, .follow-pagination) button:hover { background: var(--accent-soft); border-color: var(--line-strong); color: var(--ink); transform: none; }
+.followed-comments-page :is(.followed-comment-actions, .follow-pagination) button:disabled { opacity: .5; cursor: wait; }
+.followed-comments-page :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.followed-comments-page .follow-pagination { justify-content: flex-end; margin-top: 24px; gap: 10px; }
+.followed-comments-page [hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .followed-comments-page.inbox-page { padding-top: 28px; }
+  .followed-comments-heading { padding: 24px 20px; }
+  .followed-comment-card { padding: 20px; }
+  .followed-comment-text { padding: 14px; }
+}

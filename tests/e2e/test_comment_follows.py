@@ -88,3 +88,33 @@ def test_shared_follow_control_reads_and_toggles_state(page, frontend):
     page.get_by_role("button", name="Follow comment", exact=True).click()
     expect(page.get_by_role("button", name="Unfollow comment", exact=True)).to_have_attribute("aria-pressed", "true")
     assert state["methods"] == ["GET", "DELETE", "PUT"]
+
+
+def test_comment_menu_closes_only_on_outside_click(page, frontend):
+    setup_api(page)
+    page.goto(frontend + "/followed-comments.html")
+    page.evaluate("""() => {
+      const menu = document.createElement('details');
+      menu.className = 'review-more-actions';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Comment options';
+      const panel = document.createElement('div');
+      panel.className = 'review-more-menu';
+      panel.append(createCommentFollowButton('list', 'reply', 2), createCommentReportButton('list', 'reply', 2));
+      menu.append(summary, panel);
+      document.querySelector('main').append(menu);
+    }""")
+    menu = page.locator('.review-more-actions')
+    page.get_by_text('Comment options', exact=True).click()
+    follow = page.get_by_role('button', name='Unfollow comment', exact=True)
+    expect(follow).to_be_enabled()
+    follow.click()
+    expect(page.get_by_role('button', name='Follow comment', exact=True)).to_be_visible()
+    expect(menu).to_have_attribute('open', '')
+    page.get_by_role('heading', name='Followed comments', exact=True).click()
+    expect(menu).not_to_have_attribute('open', '')
+    page.get_by_text('Comment options', exact=True).click()
+    expect(page.get_by_role('button', name='Report', exact=True)).to_be_visible()
+    page.get_by_role('button', name='Report', exact=True).click()
+    expect(page.get_by_role('dialog')).to_be_visible()
+    expect(menu).not_to_have_attribute('open', '')

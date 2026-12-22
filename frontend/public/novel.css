@@ -3741,3 +3741,17 @@ body.modal-open { overflow:hidden; }
 #novel-delete-status:empty {
   display: none;
 }
+
+/* Shared comment menus, including private follow controls. */
+.review-more-actions .review-more-menu { width: 212px; padding: 8px; border-color: var(--line-strong); border-radius: 14px; background: linear-gradient(145deg, #302039, #1a1023); box-shadow: 0 14px 36px #0006; }
+.review-more-actions .review-more-menu button { min-height: 44px; border-radius: 9px; font-size: .8rem; font-weight: 500; box-shadow: none; transform: none; }
+.review-more-actions .review-more-menu button:hover { background: var(--accent-soft); transform: none; box-shadow: none; }
+.review-more-actions .review-more-menu button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; background: var(--accent-soft); }
+.review-more-actions .review-more-menu .comment-follow-button::before { content: '\2661' / '';  color: var(--gold); font-size: 1.2rem; }
+.review-more-actions .review-more-menu .comment-follow-button[aria-pressed="true"] { color: #e5c99c; background: var(--gold-soft); }
+.review-more-actions .review-more-menu .comment-follow-button[aria-pressed="true"]::before { content: '\2665' / '';  }
+.review-more-actions .review-more-menu .comment-follow-button:disabled { opacity: .55; cursor: wait; }
+.review-more-actions > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .review-more-actions .review-more-menu { animation: none; }
+}
