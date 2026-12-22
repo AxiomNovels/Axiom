@@ -55,7 +55,7 @@ What do you do?`, [
       ["Tell your friend to stay in the elevator while you cautiously approach the janitor. If he turns hostile, you'll have a clear escape route back to the elevator. And if not, well, at least your friend will be out of harm's way.", { courage: 3, kinship_friendship: 1 }],
       ["Leave the elevator and follow the janitor. He looks genuinely terrified, and he might be in danger. Besides, he may be the only person who can explain what's happening.", { moral_integrity: 3 }],
       ["Trust your friend. They've always looked out for you, and you have no reason to doubt them now. You quickly close the elevator doors, keeping a firm hold of their hand.", { romantic_attachment: 3 }],
-      ["Ask your friend to keep the janitor occupied while you deliberately trigger the elevator's emergency alarm. You want to see how the building responds before making your next move.", { intelligence: 3, unconventionality: 2 }],
+      ["Ask your friend to close the door while you deliberately trigger the elevator's emergency alarm. You want to see how the building responds.", { intelligence: 3, unconventionality: 2 }],
     ]),
 
     question("queen-vapuras-arena", "Pride and friendship", `You are a prisoner of the infamous Queen Vapura, whose bloodthirsty reign has turned the suffering of others into public entertainment. Today, you are dragged before a roaring crowd and thrown into the gladiator pit. Thousands of spectators scream and bay for blood, their voices echoing through the arena.
@@ -85,7 +85,7 @@ Your aunt and uncle look bewildered, and all eyes turn toward you.
 
 What do you do?`, [
       ["You accept. Your aunt and uncle are family, after all, and they've cared for you as their own children all these years. You decide to persuade your brother later.", { kinship_friendship: 3 }],
-      ["You accept. At long last, you'll have a proper family and a home to call your own. And perhaps, as their legitimate child, you'll finally stand a chance with the servant girl you've had eyes on for years!", { romantic_attachment: 3 }],
+      ["You accept. At long last, you'll have a proper family and a home to call your own. And perhaps, with good social standing, you'll be able to marry a beautiful girl and settle down.", { romantic_attachment: 3 }],
       ["You decline. You appreciate everything your aunt and uncle have done, but you refuse to let gratitude dictate your future. Their generosity does not obligate you to accept, and your choices are yours alone.", { intelligence: 3 }],
       ["You decline. Accepting would mean taking on familial obligations and responsibilities for the foreseeable future. You're not ready to be tied down; there's a whole world out there waiting to be explored, and you intend to face it on your own terms.", { courage: 3, independence: 2, arrogance_pride: 1 }],
     ]),
