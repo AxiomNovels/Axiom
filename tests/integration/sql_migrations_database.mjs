@@ -4,6 +4,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
+import { checkCommentFollows } from './comment_follows_database.mjs';
 import { checkCommentNotifications } from './comment_notifications_database.mjs';
 
 const directory = new URL("../../database/", import.meta.url);
@@ -168,7 +169,7 @@ await db.exec(`alter table public.novels add column reading_links jsonb default 
     data jsonb not null default '{}', is_read boolean not null default false);
   create table public.scrape_staging(id bigint primary key, published_novel_id bigint,
     source_url text, raw_payload jsonb);
-  create table public.review_likes(review_id bigint references public.reviews(id), user_id uuid);
+  create table public.review_likes(review_id bigint references public.reviews(id), user_id uuid, unique(review_id,user_id));
   update auth.users set raw_app_meta_data = raw_app_meta_data - 'axiom_banned';`);
 await apply("delete_novel.sql");
 await apply("delete_novel.sql");
@@ -279,6 +280,7 @@ await checkCommentNotifications(db, apply, owner, reader);
 const queued = async () => (await db.query('select * from public.notification_email_queue')).rows;
 assert.ok((await queued()).some(row => row.user_id === owner && /replied.*Another novel/.test(row.body)));
 assert.ok((await queued()).some(row => row.body === 'You have new activity on a reading list.'));
+await checkCommentFollows(db, apply, owner, reader);
 await db.exec('delete from public.notification_email_queue');
 
 const enqueue = subject => db.query(
@@ -333,6 +335,11 @@ await db.exec('alter table public.notification_email_queue add constraint fail_e
 await enqueue('Inbox still works');
 assert.equal((await db.query("select count(*)::int n from public.notifications where subject='Inbox still works'")).rows[0].n, 1);
 assert.equal((await queued()).length, 0);
+// Keep the complete-migration assertion meaningful as new migrations are added.
+await apply('comment_reports.sql');
+await apply('comment_reports.sql');
+await apply('align_protagonist_prompts_with_guide.sql');
+await apply('align_protagonist_prompts_with_guide.sql');
 assert.deepEqual([...applied].sort(), readdirSync(directory).filter(name => name.endsWith(".sql")).sort());
 await db.close();
 console.log(`All ${applied.size} SQL files executed successfully: ordered installation, repeatable migrations, constraints, triggers, RLS, bans, and preservation checks.`);

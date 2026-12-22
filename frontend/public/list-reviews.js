@@ -447,7 +447,7 @@ function createListMoreActions({ isOwner, onEdit, onDelete, item, kind }) {
     panel.appendChild(document.createElement("hr"));
   }
 
-  const follow = createListPlaceholderAction("Follow comment");
+  const follow = createCommentFollowButton("list", kind, item.id);
   follow.dataset.menuAction = "follow";
   follow.setAttribute("role", "menuitem");
   const report = createCommentReportButton("list", kind, item.id);

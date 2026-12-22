@@ -4378,3 +4378,8 @@ button {
   .comment-report-dialog { padding: 24px 20px; }
   .report-dialog-actions button { flex: 1; }
 }
+/* Private followed-comment management. */
+.followed-comment-card { padding: 1.5rem; border: 1px solid var(--line); border-radius: 12px; }
+.followed-comment-card h2 { font-size: 1.15rem; margin-top: 0; }
+.followed-comment-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.followed-comment-actions, .follow-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
