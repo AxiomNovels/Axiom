@@ -11,46 +11,110 @@
   });
 
   const questions = [
-    question("last-ferry", "The world according to you", "The last ferry leaves in one hour. Across the river, a town is waiting for supplies. You also have a letter from someone you have not seen in years. There is time to do only one thing before the ferry leaves.", [
-      ["Climb the old tower and check how high the water has risen. A better estimate could help everyone cross safely.", { intelligence: 2, courage: 1 }],
-      ["Bring the two arguing ferry crews together. If they work as one team, more people can make the crossing.", { charisma: 3 }],
-      ["Return a ticket you found in your coat. It could get someone else onto the ferry, but you would lose your only chance.", { moral_integrity: 3 }],
-      ["Go to the address on the letter. You may miss the ferry, but you cannot ignore the chance to see that person again.", { romantic_attachment: 3 }],
+    question("the-stranger-at-home", "The world according to you", `You're walking towards your house when you see a slim, young brunette girl, around 5'3", with a slightly chubby face, approaching you. She flashes you a friendly smile and says, "Excuse me, but I'm a little lost. Could you help me?"
+
+You ask her what's wrong, and she replies, "My boyfriend's house is over there, but I've lost my keys, and can't get inside."
+
+Taken aback, you realize she's pointing directly at your house. You could swear you caught her winking at you out of the corner of your eye.
+
+What do you do?`, [
+      ["You give her an apologetic smile. \"I'm afraid I can't help you with that. You should probably call your boyfriend.\" You decide not to get involved in something you don't understand.", { intelligence: 2, courage: 1 }],
+      ["You decide to play along. \"Well, if your boyfriend lives here, I suppose I should introduce myself. What's your name?\"", { charisma: 3 }],
+      ["If she really has a boyfriend, you refuse to take advantage of the situation. You offer to call her boyfriend for her.", { moral_integrity: 3 }],
+      ["You've missed too many hints in the past to let this slip by. You smile back, saying, \"Who am I to refuse a damsel in distress?\" You open the door for her.", { romantic_attachment: 3 }],
     ]),
 
-    question("glass-bridge", "The world according to you", "A glass bridge connects two parts of the city. It can only carry four people at a time, and cracks are starting to spread. Your friends are somewhere in the growing crowd. Everyone wants to cross but is also afraid.", [
-      ["Talk to the group leaders and agree on a fair order. People may be willing to wait if someone they trust explains the plan.", { charisma: 3 }],
-      ["Cross first with a safety rope and help test the bridge.", { courage: 3, moral_integrity: 1 }],
-      ["Find your friends and wait for a crossing together. Getting everyone across matters more than getting there first.", { kinship_friendship: 3 }],
-      ["Take charge of the crossing yourself. Too many people are arguing, and you think you can make better decisions.", { arrogance_pride: 3 }],
+    question("the-gates-of-zina", "The world according to you", `Your commanding general has ordered you to capture the enemy city of Zina. However, as you approach its gates, you are surprised to find them standing wide open and completely undefended. You had expected the city to be heavily fortified. Instead, the only person in sight is a lone shepherd, calmly tending to his flock of sheep just outside the city.
+
+He notices your arrival and gives you a hesitant wave. There is unmistakable unease in his expression, though he makes an effort to appear welcoming.
+
+"Good day, traveler! What brings you to Zina? Is there something I can help you with?"
+
+What do you do?`, [
+      ["You dismount from your horse and approach the shepherd with an air of friendliness. \"I apologize for the sudden arrival. We're merely passing through, but I wonder if you might spare a moment to tell me about your city.\"", { charisma: 3 }],
+      ["You glance toward the empty battlements before addressing your men. \"Our enemy has either abandoned their defenses or is waiting to strike. Either way, we cannot afford to hesitate. Keep your weapons ready, and follow me!\"", { courage: 3 }],
+      ["You regard the seemingly deserted walls with suspicion. Though there are no obvious signs of an ambush and Zina appears ripe for the taking, you have no intention of needlessly risking your soldiers' lives and endangering the men who have placed their trust in you.", { kinship_friendship: 3, moral_integrity: 1 }],
+      ["You flash a grin at your soldiers. \"It seems our reputation precedes us. Zina has evidently decided that resistance would be beneath their dignity. A sensible choice, if you ask me.\"", { arrogance_pride: 3 }],
     ]),
 
-    question("borrowed-summer", "The world according to you", "A village has been trapped in winter for years. A spell could bring back summer for one evening, but someone must give up a precious memory forever. The villagers have asked you to decide what happens.", [
-      ["Give up one of your own memories. It is frightening, but you are willing to take the risk yourself.", { courage: 3 }],
-      ["Tell everyone exactly what the spell will cost. Nobody should have to make this choice without knowing the truth.", { moral_integrity: 3 }],
-      ["Give up the memory of your first love. You can make new memories with that person, but you cannot ask someone else to pay.", { romantic_attachment: 3, kinship_friendship: 1 }],
-      ["Look for another way to power the spell. Perhaps several small memories could work instead of one precious one.", { intelligence: 3, unconventionality: 2 }],
+    question("the-thirteenth-floor", "The world according to you", `Your apartment does not have a 13th floor. In fact, the number 13 is missing from the elevator entirely.
+
+One day, while riding the elevator with your friend, it suddenly jolts to a stop. The doors slowly slide open, revealing a floor neither of you has seen before.
+
+13.
+
+At the far end of the hallway stands a janitor. The moment he sees you, his face turns pale with horror.
+
+"You're not supposed to be here," he whispers urgently. "Come with me. Quickly!"
+
+Before you can respond, your friend grabs your arm and pulls you back.
+
+"Don't listen to him," they say, their voice trembling. "We need to get out of here. Now."
+
+What do you do?`, [
+      ["Tell your friend to stay in the elevator while you cautiously approach the janitor. If he turns hostile, you'll have a clear escape route back to the elevator. And if not, well, at least your friend will be out of harm's way.", { courage: 3, kinship_friendship: 1 }],
+      ["Leave the elevator and follow the janitor. He looks genuinely terrified, and he might be in danger. Besides, he may be the only person who can explain what's happening.", { moral_integrity: 3 }],
+      ["Trust your friend. They've always looked out for you, and you have no reason to doubt them now. You quickly close the elevator doors, keeping a firm hold of their hand.", { romantic_attachment: 3 }],
+      ["Ask your friend to keep the janitor occupied while you deliberately trigger the elevator's emergency alarm. You want to see how the building responds before making your next move.", { intelligence: 3, unconventionality: 2 }],
     ]),
 
-    question("masked-auction", "Pride and friendship", "At a secret auction, you have enough money for one prize. An old map could reveal a lost city. Your closest friend needs money to escape a dangerous debt. Or you could meet someone who may have answers about your past. The auction ends at midnight.", [
-      ["Buy the map and return it to the people it was stolen from. They should not have to pay for someone else's theft.", { moral_integrity: 3 }],
-      ["Pay your friend's debt. You can search for lost cities another day, but your friend needs help now.", { kinship_friendship: 3 }],
-      ["Buy the private meeting, but insist on being treated as an equal. You have something to offer, and you will not beg for someone's attention.", { arrogance_pride: 3 }],
-      ["Offer to perform at the auction instead of paying. Invite the person you want to meet to join you. A good performance might win you both a chance to talk.", { charisma: 3, romantic_attachment: 1, unconventionality: 2 }],
+    question("queen-vapuras-arena", "Pride and friendship", `You are a prisoner of the infamous Queen Vapura, whose bloodthirsty reign has turned the suffering of others into public entertainment. Today, you are dragged before a roaring crowd and thrown into the gladiator pit. Thousands of spectators scream and bay for blood, their voices echoing through the arena.
+
+Across the bloodstained sand stands your opponent: a young man, scarcely older than yourself. With a gasp of horror, you realize that something is terribly wrong with him. His clothes are in tatters, his body bears countless scars, and his vacant eyes betray a mind seemingly lost to madness. He snarls and claws at the ground like an animal. What sort of horrors must the Queen have inflicted upon this poor soul to reduce him to such a state?
+
+A horn sounds and the iron gates begin to open.
+
+What do you do?`, [
+      ["You manage to pin the man down using your superior strength, but refuse to deliver the killing blow. Instead, you turn toward the crowd and cry out, \"Is this what passes for entertainment? Have we truly fallen so low that we would cheer for the slaughter of a broken man?\"", { moral_integrity: 3, unconventionality: 2 }],
+      ["Though you feel great sorrow at the thought of killing this poor wretch, your remind yourself that you have friends and loved ones home waiting for you back home. Besides, perhaps putting him out of his misery is the kindest thing you can do.", { kinship_friendship: 3, romantic_attachment: 1 }],
+      ["You turn toward the royal balcony and address the Queen herself. \"Is this truly the best you can offer me, Your Majesty? I refuse to fight such a weak and pathetic opponent. Send me a worthy challenger!\"", { arrogance_pride: 3 }],
+      ["You decide that survival depends on winning over the Queen and her spectators. Rather than resist the fight, you embrace it, pulling on a thrilling display of violence to earn their cheers. After all, a crowd that loves you might just demand that you be allowed to live.", { charisma: 3 }],
     ]),
 
-    question("rooms-at-the-inn", "Pride and friendship", "A storm has forced you and your companions into a small inn. There is only one proper room left. Your friends are exhausted, someone you have feelings for asks you to stay by the fire, and a warning bell keeps ringing outside.", [
-      ["Give the room to your friends. Then ask the innkeeper to make an exception and find space for everyone else.", { kinship_friendship: 3, arrogance_pride: 1 }],
-      ["Stay by the fire with the person who asked. You may be tired tomorrow, but tonight feels worth it.", { romantic_attachment: 3 }],
-      ["Check the warning bell and compare it with the rising water. You want to know how serious the danger really is before choosing where everyone sleeps.", { intelligence: 3 }],
-      ["Take a lantern and inspect the nearby road yourself. You would rather face the danger than wait for someone else to tell you what is happening.", { courage: 3, independence: 2 }],
+    question("the-birthday-offer", "Pride and friendship", `It's your fifteenth birthday. You and your older brother have been orphans for as long as you can remember, raised by an aunt and uncle who have always treated you as their own children.
+
+This year, they have a rather special present for you: They want to adopt you both.
+
+"We love you dearly," your aunt says with a warm smile. "We'd like nothing more than to make you our children officially. What do you say?"
+
+You're overjoyed by the prospect and are just about to accept when, to your surprise, your older brother shakes his head.
+
+"I'm sorry," he says firmly. "I don't think I can agree to this."
+
+Your aunt and uncle look bewildered, and all eyes turn toward you.
+
+What do you do?`, [
+      ["You accept. Your aunt and uncle are family, after all, and they've cared for you as their own children all these years. You decide to persuade your brother later.", { kinship_friendship: 3 }],
+      ["You accept. At long last, you'll have a proper family and a home to call your own. And perhaps, as their legitimate child, you'll finally stand a chance with the servant girl you've had eyes on for years!", { romantic_attachment: 3 }],
+      ["You decline. You appreciate everything your aunt and uncle have done, but you refuse to let gratitude dictate your future. Their generosity does not obligate you to accept, and your choices are yours alone.", { intelligence: 3 }],
+      ["You decline. Accepting would mean taking on familial obligations and responsibilities for the foreseeable future. You're not ready to be tied down; there's a whole world out there waiting to be explored, and you intend to face it on your own terms.", { courage: 3, independence: 2, arrogance_pride: 1 }],
     ]),
 
-    question("the-second-name", "Pride and friendship", "You have discovered a new route that could save hundreds of lives. A famous explorer offers to publish it under their name. Their reputation could spread the news by morning, but you would get no credit. Someone you love is leaving at dawn.", [
-      ["Let them publish it. Spend your remaining time with the person you love. There are things more important than recognition.", { romantic_attachment: 3 }],
-      ["Demand that your name comes first. You made the discovery, and you will not pretend otherwise just to please someone famous.", { arrogance_pride: 3 }],
-      ["Find a way to share the credit. They have the influence to spread the news, and you have the work to back it up.", { charisma: 3 }],
-      ["Publish the discovery yourself and name everyone who helped. It may reach fewer people, but the decision will be yours.", { moral_integrity: 3, independence: 2 }],
+    question("claras-warning", "Pride and friendship", `Your friend has been pestering you to visit a psychic named Clara, who supposedly possesses divine powers. Curious, you finally decide to pay her a visit.
+
+After examining your palm and laying out her tarot cards, Clara grows serious.
+
+"You have accumulated tremendous bad karma from a previous life," she warns. "Unless you cleanse it, misfortune will find its way to your doorstep."
+
+She offers a special cleansing ritual for $5,000, but you suspect it's a scam and decline.
+
+Over the next few days, Clara sends several messages urging you to reconsider, but eventually goes silent.
+
+A week later, you suddenly jolt awake in the dead of night. A masked stranger is standing over your bed, staring directly into your eyes. You want to scream, but your body refuses to move. The moment he realizes you're awake, he scrambles out through your bedroom window and vanishes into the darkness.
+
+Shaken, you call the police. The intruder is long gone, and several valuables are missing.
+
+Just as the officers are leaving, your phone buzzes. It's Clara:
+
+*"I've been thinking about you lately. Sometimes, things happen for a reason, even if we don't understand them right away. Let me know if you've had a change of heart."*
+
+Your blood runs cold. How could she possibly know? Was this really a coincidence, or is something far more sinister at play?
+
+What do you do?`, [
+      ["You immediately share Clara's messages with the police. You have no concrete evidence against her, but the timing is certainly suspicious, and the information might prove useful. You also make sure to tell your friend what happened. She was the one who introduced you to Clara, and she deserve to know what Clara's up to. Withholding this information would be irresponsible.", { moral_integrity: 3 }],
+      ["You scoff at Clara's message. You aren't about to start believing in curses and supernatural nonsense just because you've had a run of bad luck. You ignore her message and decide against telling your friend about the supposed connection. You know your she trusts Clara completely, so telling her might make matters worse. You will handle this with the police.", { arrogance_pride: 3, independence: 2 }],
+      ["You aren't sure if Clara is friend or foe, but you know where you can find safety and comfort. You immediately think of your partner and decide to stay with them for a while. You confide in them and seek their advice before making any further decisions.", { romantic_attachment: 3 }],
+      ["You decide that playing along is your best chance of getting answers. You reply to Clara, pretending to be frightened and reconsidering her offer. You even tell your friend about what happened, carefully letting your desperation show. If Clara is hiding something, perhaps a little convincing acting will get her to reveal more than she intends.", { charisma: 3 }],
     ]),
 
     question("the-sleeping-machine", "The great decision", "An old machine beneath the city could stop a flood. Nobody knows exactly how it works, and the water will reach the streets in one hour. Some people want to turn it on right away. Others say it could make things worse.", [

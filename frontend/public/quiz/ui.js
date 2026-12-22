@@ -34,7 +34,29 @@
     byId("progress-text").textContent = `Question ${index + 1} of ${questions.length}`;
     byId("quiz-progress").max = questions.length;
     byId("quiz-progress").value = answers.filter(Number.isInteger).length;
-    byId("question-title").textContent = question.title;
+    const paragraphs = question.title.split(/\n\s*\n/);
+    const hasPrompt = paragraphs.length > 1 && paragraphs[paragraphs.length - 1].trim().endsWith("?");
+    const title = byId("question-title");
+    title.replaceChildren();
+    const story = document.createElement("span");
+    story.className = "question-story";
+    title.append(story);
+    paragraphs.forEach((paragraph, paragraphIndex) => {
+      const span = document.createElement("span");
+      if (paragraph.startsWith("*") && paragraph.endsWith("*")) {
+        const emphasis = document.createElement("em");
+        emphasis.textContent = paragraph.slice(1, -1);
+        span.append(emphasis);
+      } else {
+        span.textContent = paragraph;
+      }
+      if (!hasPrompt || paragraphIndex < paragraphs.length - 1) {
+        span.className = "question-passage";
+        story.append(span);
+      } else {
+        title.append(span);
+      }
+    });
     byId("answers").replaceChildren();
     question.answers.forEach((answer, answerIndex) => {
       const label = document.createElement("label");
@@ -48,8 +70,13 @@
         byId("quiz-progress").value = answers.filter(Number.isInteger).length;
       });
       const text = document.createElement("span");
+      text.className = "answer-copy";
       text.textContent = answer.text;
-      label.append(radio, text);
+      const marker = document.createElement("span");
+      marker.className = "answer-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = String.fromCharCode(65 + answerIndex);
+      label.append(radio, marker, text);
       byId("answers").append(label);
     });
     byId("next").disabled = !Number.isInteger(answers[index]);
