@@ -117,18 +117,42 @@ What do you do?`, [
       ["You decide that playing along is your best chance of getting answers. You reply to Clara, pretending to be frightened and reconsidering her offer. You even tell your friend about what happened, carefully letting your desperation show. If Clara is hiding something, perhaps a little convincing acting will get her to reveal more than she intends.", { charisma: 3 }],
     ]),
 
-    question("the-sleeping-machine", "The great decision", "An old machine beneath the city could stop a flood. Nobody knows exactly how it works, and the water will reach the streets in one hour. Some people want to turn it on right away. Others say it could make things worse.", [
-      ["Listen to the advice, but make the final decision yourself. You trust your intelligence and are ready to take responsibility.", { arrogance_pride: 3 }],
-      ["Study the pipes and test one small part first. There may be a safer way to stop the water than simply turning the machine on.", { intelligence: 3, unconventionality: 2 }],
-      ["Go down to the machine and try to start it. Explain your plan to the others and ask them to help.", { courage: 3, charisma: 1 }],
-      ["Move your friends and their families to higher ground. You cannot save the whole city alone, but you can protect the people close to you.", { kinship_friendship: 3 }],
+    question("the-jellyfish-spacecraft", "The great decision", `A strange, jellyfish-shaped spacecraft descends from the sky, gliding silently over the rooftops before settling in the middle of your neighborhood.
+
+Its arrival sends residents pouring into the streets, where hundreds of tiny, black, tentacled creatures begin spilling from its underside. Each is barely the length of a finger, yet they move with an eerie sense of purpose.
+
+As curious onlookers gather and phones rise to capture the spectacle, the creatures suddenly swarm a nearby woman, enveloping her in a writhing mass of dark tendrils.
+
+To everyone's astonishment, the mass lifts her effortlessly off the ground and begins carrying her back toward the spacecraft.
+
+The woman remains motionless, her body swaying gently with the creatures' movements.
+
+Panic spreads through the crowd. Some scream for help, others continue filming, but nobody dares approach.
+
+Moments later, the woman vanishes inside the spacecraft, leaving the crowd staring in disbelief.
+
+What do you do?`, [
+      ["Someone was just carried off by aliens, and everyone is standing around recording the spectacle on their phones? You step forward and begin directing the crowd, ordering people to stand back and stop panicking. Clearly, someone needs to take charge, and nobody else seems capable of making rational decisions.", { arrogance_pride: 3 }],
+      ["Rather than focusing entirely on the aliens, you pay close attention to how the creatures behave around the spectators. You begin studying their movements and reactions, wondering whether their responses to human fear, movement, and curiosity might reveal something about their intentions.", { intelligence: 3, unconventionality: 2 }],
+      ["You notice several spectators standing dangerously close to the spacecraft. Recognizing that the situation could quickly turn disastrous, you step forward and convince them to retreat. You help clear the surrounding streets, ensuring that emergency responders can reach the scene safely. There's no point creating more victims.", { courage: 3, charisma: 1 }],
+      ["The bizarre encounter makes you think about your own family and friends. You immediately reach for your phone, checking that your loved ones are safe and warning them to stay indoors. Whatever is happening, you don't intend to let those closest to you get caught up in it.", { kinship_friendship: 3 }],
     ]),
 
-    question("unwritten-road", "The great decision", "You are carrying an important message to a distant town. The map shows two safe roads, but a stranger tells you about a third road that could save a whole day. Along the way, you receive an invitation from someone you would like to meet.", [
-      ["Study the land and try to find the third road yourself. You trust what you can discover more than what someone tells you.", { intelligence: 2, independence: 2 }],
-      ["Ask two passing travelers to share what they know. Together, you might find a better route than any of you could find alone.", { charisma: 3 }],
-      ["Take the safe road and deliver the message on time. Someone is counting on you, and you will not break your promise.", { moral_integrity: 3 }],
-      ["Take the longer road past the invitation's address. You want to meet this person, even if it means arriving a day late.", { romantic_attachment: 3 }],
+    question("draul's-warning", "The Price of Eternity", `You're an occultist performing an ancient ritual to summon Draul, Prince of the Underworld, the only being in the Universe said to possess the power to grant eternal life. You have spent your entire existence yearning to transcend the limitations of your mortal body.
+
+You sprinkle your blood around you in the shape of an octagon and begin chanting the incantation. Suddenly, an ethereal maiden materializes midair. Her delicate human torso gives way to a long, sinuous serpent's tail, its iridescent emerald scales shimmering in the dim light. She glides effortlessly around you, her tail winding around your legs before coiling around your waist. Her delicate fingers trace your jaw as her lips hover tantalizingly close to your ear.
+
+"Such a precious little mortal, dreaming of eternity," she whispers, her voice soft and intoxicating. Her face slowly appears before yours, revealing mesmerizing eyes and two delicate fangs. She leans close enough for you to feel her breath against your lips, then suddenly withdraws with a mischievous smile.
+
+"Tell me, little one... do you truly understand what it means to live forever?"
+
+"Your ritual will destroy you," she whispers, tracing a finger along your cheek. Her expression is impossible to read. "But perhaps that is precisely what someone wants." She dematerializes, leaving you wondering whether she has just offered a warning or planted a seed of doubt.
+
+What do you do?`, [
+      ["You decide to proceed with the ritual. You know better than to trust either the maiden or Draul. Everyone has their own motives, and you have no intention of becoming a pawn in someone else's scheme. Besides, the ritual need not end with you at Draul's mercy. If you can bind his spirit, you can compel him to do your bidding. As for the maiden, you couldn't care less what becomes of her.", { intelligence: 2, independence: 2 }],
+      ["You decide to hold off on the ritual and propose a bargain with the maiden. In exchange for a favor, she must tell you everything she knows about Draul and the ritual. If she wants something from you, perhaps you can negotiate terms that benefit you both. Such a bargain comes at a price, though: under spirit laws, failing to uphold your end of the bargain would mean forfeiting your soul to her.", { charisma: 3 }],
+      ["You decide not to proceed with the ritual. Perhaps the pursuit of eternal life has blinded you to the value of your own existence. A finite life, lived meaningfully, is worth more than the terrible risks associated with pursuing eternal life.", { moral_integrity: 3 }],
+      ["You are unsure about the ritual. You know that following a mysterious supernatural creature into the unknown is reckless, but you find yourself reluctant to let this encounter end. There is still so much you don't know about her, and perhaps she has answers she hasn't yet revealed. You decide to try to summon her back and get answers.", { romantic_attachment: 3 }],
     ]),
 
     question("the-last-page", "The great decision", "Your journey is almost over. A wealthy patron offers to pay for your next adventure, but only if they choose where you go. Your old friends want to travel with you, and a strange new ship has just arrived at the harbor. You must decide what comes next.", [
