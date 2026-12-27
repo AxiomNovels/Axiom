@@ -155,11 +155,27 @@ What do you do?`, [
       ["You are unsure about the ritual. You know that following a mysterious supernatural creature into the unknown is reckless, but you find yourself reluctant to let this encounter end. There is still so much you don't know about her, and perhaps she has answers she hasn't yet revealed. You decide to try to summon her back and get answers.", { romantic_attachment: 3 }],
     ]),
 
-    question("the-last-page", "The great decision", "Your journey is almost over. A wealthy patron offers to pay for your next adventure, but only if they choose where you go. Your old friends want to travel with you, and a strange new ship has just arrived at the harbor. You must decide what comes next.", [
-      ["Tell the patron you will accept the money, but only if you can choose the destination yourself. There is a chance they may say no.", { arrogance_pride: 3, independence: 2 }],
-      ["Study the routes, costs, and weather yourself before making a choice. A good plan is worth more than an exciting promise.", { intelligence: 3 }],
-      ["Take your friends with you on the new ship on a short test journey. It may be risky, but you would rather discover what is possible than keep doing what is familiar.", { courage: 3, unconventionality: 2 }],
-      ["Ask your friends where they want to go and plan the journey together. The people beside you matter more than the place you reach.", { kinship_friendship: 3 }],
+    question("second-water", "The great decision", `For several nights, you have been plagued by disturbing nightmares. In them, familiar faces belong to grotesque creatures, their human appearances little more than masks concealing something monstrous.
+
+You dismiss them as mere dreams—until one morning, you wake to find that they have become reality.
+
+The pedestrians on your way to work bear twisted faces and unnatural limbs. Your breakfast resembles a heap of bloody flesh, yet nobody seems to notice. Even your closest friends have changed, though they speak and laugh as they always have.
+
+Terrified, you flee into an empty street. A black hearse pulls up beside you, and its driver rolls down the window.
+
+"You're not like the others, are you?"
+
+He looks unmistakably human.
+
+"You're one of the few still left. If you wish to survive, come with me. There's a sanctuary called Second Water. We're gathering all the survivors."
+
+He opens the passenger door.
+
+What do you ask him?`, [
+      ["\"How do you know I'm one of the few? Have you met anyone else like me?\" You straighten your posture. If there really are so few humans left, you want to know just how rare you are. Perhaps your survival means something more than mere chance.", { arrogance_pride: 3 }],
+      ["\"Have you considered that we're the ones who are different?\" You ask whether the driver has ever considered that the creatures might perceive themselves as perfectly normal. Perhaps humanity hasn't been replaced at all. Perhaps something has happened to your perception of reality.", { intelligence: 3, unconventionality: 2 }],
+      ["\"Could you tell me where Second Water is? I'd rather make my own way there.\" You're not entirely convinced you can trust this stranger. Perhaps travelling alone would be safer than accepting a ride from someone whose intentions you know nothing about. Besides, there's something rather unsettling about being offered a lift in a hearse.", { courage: 3, independence: 2 }],
+      ["\"How many people have you managed to save?\" You ask the driver about the other survivors. You wonder whether they have found comfort in one another or whether fear and desperation have driven them apart. If you're going to Second Water, you want to know what kind of community awaits you.", { kinship_friendship: 3 }],
     ]),
   ];
 
