@@ -138,21 +138,33 @@ What do you do?`, [
       ["The bizarre encounter makes you think about your own family and friends. You immediately reach for your phone, checking that your loved ones are safe and warning them to stay indoors. Whatever is happening, you don't intend to let those closest to you get caught up in it.", { kinship_friendship: 3 }],
     ]),
 
-    question("draul's-warning", "The Price of Eternity", `You're an occultist performing an ancient ritual to summon Draul, Prince of the Underworld, the only being in the Universe said to possess the power to grant eternal life. You have spent your entire existence yearning to transcend the limitations of your mortal body.
+    question("the-price-of-returning", "The Price of Resurrection", `There is someone you have never been able to forget. Someone whose death left a void in your life that nothing has ever managed to fill. For years, you have searched for a way to bring them back, delving into forbidden texts and ancient occult practices.
 
-You sprinkle your blood around you in the shape of an octagon and begin chanting the incantation. Suddenly, an ethereal maiden materializes midair. Her delicate human torso gives way to a long, sinuous serpent's tail, its iridescent emerald scales shimmering in the dim light. She glides effortlessly around you, her tail winding around your legs before coiling around your waist. Her delicate fingers trace your jaw as her lips hover tantalizingly close to your ear.
+Your search eventually leads you to Draul, Prince of the Underworld, the only being said to possess dominion over the souls of the departed.
 
-"Such a precious little mortal, dreaming of eternity," she whispers, her voice soft and intoxicating. Her face slowly appears before yours, revealing mesmerizing eyes and two delicate fangs. She leans close enough for you to feel her breath against your lips, then suddenly withdraws with a mischievous smile.
+Tonight, you have finally gathered everything necessary to summon him. You sprinkle your blood around you in the shape of an octagon and begin chanting the incantation.
 
-"Tell me, little one... do you truly understand what it means to live forever?"
+But something unexpected happens.
 
-"Your ritual will destroy you," she whispers, tracing a finger along your cheek. Her expression is impossible to read. "But perhaps that is precisely what someone wants." She dematerializes, leaving you wondering whether she has just offered a warning or planted a seed of doubt.
+An ethereal maiden materializes before you. Her delicate human torso gives way to a long, sinuous serpent's tail, its iridescent emerald scales shimmering in the dim light. She glides effortlessly around you, studying you with mesmerizing eyes.
+
+"How touching. A little mortal who cannot let go."
+
+Her fingers trace your jaw, and she smiles, revealing two delicate fangs.
+
+"Tell me, little one... do you truly understand what it means to bring back the dead?"
+
+She warns you that resurrection is possible, but those who return from the Underworld rarely do so unchanged. Before you can ask what she means, she withdraws with a mischievous smile.
+
+"Draul may grant your wish, but I wonder whether you'll still want it once you understand the price."
+
+She begins to dematerialize.
 
 What do you do?`, [
-      ["You decide to proceed with the ritual. You know better than to trust either the maiden or Draul. Everyone has their own motives, and you have no intention of becoming a pawn in someone else's scheme. Besides, the ritual need not end with you at Draul's mercy. If you can bind his spirit, you can compel him to do your bidding. As for the maiden, you couldn't care less what becomes of her.", { intelligence: 2, independence: 2 }],
-      ["You decide to hold off on the ritual and propose a bargain with the maiden. In exchange for a favor, she must tell you everything she knows about Draul and the ritual. If she wants something from you, perhaps you can negotiate terms that benefit you both. Such a bargain comes at a price, though: under spirit laws, failing to uphold your end of the bargain would mean forfeiting your soul to her.", { charisma: 3 }],
-      ["You decide not to proceed with the ritual. Perhaps the pursuit of eternal life has blinded you to the value of your own existence. A finite life, lived meaningfully, is worth more than the terrible risks associated with pursuing eternal life.", { moral_integrity: 3 }],
-      ["You are unsure about the ritual. You know that following a mysterious supernatural creature into the unknown is reckless, but you find yourself reluctant to let this encounter end. There is still so much you don't know about her, and perhaps she has answers she hasn't yet revealed. You decide to try to summon her back and get answers.", { romantic_attachment: 3 }],
+      ["You decide to proceed with the ritual, but you have no intention of placing yourself at Draul's mercy. You have studied the occult for years, and you know better than to trust supernatural beings. If necessary, you will find a way to bind the Prince of the Underworld and compel him to fulfill your wishes. As for the maiden, you have no particular interest in her warnings. She has her own motives, just as everyone else does.", { intelligence: 2, independence: 2 }],
+      ["You decide to strike a bargain with the maiden. If she knows something about the consequences of resurrection, then surely that knowledge is worth negotiating for. You propose an exchange: in return for revealing everything she knows about Draul and the ritual, you will grant her a favor of her choosing. Of course, such a bargain is binding under the laws of the spirit world, and breaking your promise would cost you dearly.", { charisma: 3 }],
+      ["You decide to abandon the ritual. Perhaps grief has clouded your judgment, making you willing to tamper with forces you barely understand. The dead have their place, and perhaps they should be allowed to rest. No matter how dearly you miss them, you cannot justify risking another life for the sake of your own longing.", { moral_integrity: 3 }],
+      ["You find yourself reluctant to let the maiden disappear. There is something strangely captivating about her, and you cannot help wondering why she has taken such an interest in your affairs. Perhaps she knows more than she is willing to admit. You decide to abandon the ritual for now and attempt to summon her again. After all, you would rather get to know her before making any life-altering decisions.", { romantic_attachment: 3 }],
     ]),
 
     question("second-water", "The great decision", `For several nights, you have been plagued by disturbing nightmares. In them, familiar faces belong to grotesque creatures, their human appearances little more than masks concealing something monstrous.
