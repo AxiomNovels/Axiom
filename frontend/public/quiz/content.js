@@ -119,7 +119,7 @@ What do you do?`, [
 
     question("the-jellyfish-spacecraft", "The great decision", `A strange, jellyfish-shaped spacecraft descends from the sky, gliding silently over the rooftops before settling in the middle of your neighborhood.
 
-Its arrival sends residents pouring into the streets, where hundreds of tiny, black, tentacled creatures begin spilling from its underside. Each is barely the length of a finger, yet they move with an eerie sense of purpose.
+Its arrival sends residents pouring into the streets, where hundreds of tiny, black, tentacled creatures begin spilling from its underside. Each is barely the length of a finger, yet they move with an eerie sense.
 
 As curious onlookers gather and phones rise to capture the spectacle, the creatures suddenly swarm a nearby woman, enveloping her in a writhing mass of dark tendrils.
 
