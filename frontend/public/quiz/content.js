@@ -136,33 +136,25 @@ What do you do?`, [
       ["The bizarre encounter makes you think about your own family and friends. You immediately reach for your phone, checking that your loved ones are safe and warning them to stay indoors. Whatever is happening, you don't intend to let those closest to you get caught up in it.", { kinship_friendship: 3 }],
     ]),
 
-    question("the-price-of-returning", "The Price of Resurrection", `There is someone you have never been able to forget. Someone whose death left a void in your life that nothing has ever managed to fill. For years, you have searched for a way to bring them back, delving into forbidden texts and ancient occult practices.
+    question("the-witchs-embrace", "A Prison of Their Own Making", `For several weeks, something strange has been happening in your village. People have begun acting strangely, abandoning their families and devoting themselves to a mysterious woman who recently settled on the outskirts of town. Yet none of them seem particularly concerned. They insist they have never been happier.
 
-Your search eventually leads you to Draul, Prince of the Underworld, the only being said to possess dominion over the souls of the departed.
+You soon discover the truth: the woman is a witch, and she has been quietly bending the minds of everyone around her, turning them into obedient servants without their knowledge. Somehow, you alone appear to be immune.
 
-Tonight, you have finally gathered everything necessary to summon him. You sprinkle your blood around you in the shape of an octagon and begin chanting the incantation.
+One evening, you find yourself standing before her in the village square. She regards you with an amused smile, while several townsfolk gather behind her. Among them are children.
 
-But something unexpected happens.
+"My, my. It seems we have a little troublemaker," she purrs. "Tell me, dear, why struggle against something that brings everyone such happiness?"
 
-An ethereal maiden materializes before you. Her delicate human torso gives way to a long, sinuous serpent's tail, its iridescent emerald scales shimmering in the dim light. She glides effortlessly around you, studying you with mesmerizing eyes.
+She raises her hand, and the children begin approaching you.
 
-"How touching. A little mortal who cannot let go."
+"Surely you wouldn't hurt them, would you?"
 
-Her fingers trace your jaw, and she smiles, revealing two delicate fangs.
-
-"Tell me, little one... do you truly understand what it means to bring back the dead?"
-
-She warns you that resurrection is possible, but those who return from the Underworld rarely do so unchanged. Before you can ask what she means, she withdraws with a mischievous smile.
-
-"Draul may grant your wish, but I wonder whether you'll still want it once you understand the price."
-
-She begins to dematerialize.
+You realize that she intends to make you choose between your survival and their lives.
 
 What do you do?`, [
-      ["You decide to proceed with the ritual, but you have no intention of placing yourself at Draul's mercy. You have studied the occult for years, and you know better than to trust supernatural beings. If necessary, you will find a way to bind the Prince of the Underworld and compel him to fulfill your wishes. As for the maiden, you have no particular interest in her warnings. She has her own motives, just as everyone else does.", { intelligence: 2, independence: 2 }],
-      ["You decide to strike a bargain with the maiden. If she knows something about the consequences of resurrection, then surely that knowledge is worth negotiating for. You propose an exchange: in return for revealing everything she knows about Draul and the ritual, you will grant her a favor of her choosing. Of course, such a bargain is binding under the laws of the spirit world, and breaking your promise would cost you dearly.", { charisma: 3 }],
-      ["You decide to abandon the ritual. Perhaps grief has clouded your judgment, making you willing to tamper with forces you barely understand. The dead have their place, and perhaps they should be allowed to rest. No matter how dearly you miss them, you cannot justify risking another life for the sake of your own longing.", { moral_integrity: 3 }],
-      ["You find yourself reluctant to let the maiden disappear. There is something strangely captivating about her, and you cannot help wondering why she has taken such an interest in your affairs. Perhaps she knows more than she is willing to admit. You decide to abandon the ritual for now and attempt to summon her again. After all, you would rather get to know her before making any life-altering decisions.", { romantic_attachment: 3 }],
+      ["You decide that your survival takes precedence over everything else. The children may be innocent, but you refuse to sacrifice your life for people who would hardly hesitate to tear you apart under the witch's influence. You do what you must to escape, then flee the village in search of somewhere safer. There is no point risking your life trying to save people who may already be beyond help.", { intelligence: 2, independence: 2 }],
+      ["You decide to propose an alliance with the witch. Rather than showing fear, you suggest that the two of you could accomplish far more together than apart. After all, your immunity to her magic is hardly ordinary, and perhaps you possess supernatural abilities of your own that you have yet to discover. If she is as ambitious as you suspect, perhaps you can persuade her that working together would be in her best interests.", { charisma: 3 }],
+      ["You offer the witch a spiritual pact. In exchange for your own soul, she must leave the village and its inhabitants alone, allowing the children and everyone else to live free from her influence. You understand the gravity of such a bargain, but you also recognize your responsibility to the village. The children's lives, above all, must be protected.", { moral_integrity: 3 }],
+      ["Among the villagers, you find your partner. You grab them and shake them frantically. 'It's me! Your one and only!' you cry, reminding them of your greatest memories together and your inside jokes. You've watched enough anime to know that no witch's spell can defeat the power of love and friendship.", { romantic_attachment: 3 }],
     ]),
 
     question("pure-land", "The great decision", `For several nights, you have been tormented by disturbing nightmares. People you know appear as grotesque creatures, their human appearances little more than masks concealing something monstrous.
