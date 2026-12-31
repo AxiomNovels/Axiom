@@ -30,7 +30,6 @@
 
   function renderQuestion() {
     const question = questions[index];
-    byId("chapter").textContent = question.chapter;
     byId("progress-text").textContent = `Question ${index + 1} of ${questions.length}`;
     byId("quiz-progress").max = questions.length;
     byId("quiz-progress").value = answers.filter(Number.isInteger).length;
@@ -43,7 +42,13 @@
     title.append(story);
     paragraphs.forEach((paragraph, paragraphIndex) => {
       const span = document.createElement("span");
-      if (paragraph.startsWith("*") && paragraph.endsWith("*")) {
+      const hiddenAside = paragraph.match(/^(.*?)\[\[hidden:(.*?)\]\](.*)$/s);
+      if (hiddenAside) {
+        const aside = document.createElement("span");
+        aside.className = "question-hidden-aside";
+        aside.textContent = hiddenAside[2];
+        span.append(hiddenAside[1], aside, hiddenAside[3]);
+      } else if (paragraph.startsWith("*") && paragraph.endsWith("*")) {
         const emphasis = document.createElement("em");
         emphasis.textContent = paragraph.slice(1, -1);
         span.append(emphasis);

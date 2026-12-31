@@ -17,7 +17,7 @@
       values[key] = 100 * (total - minimum) / (maximum - minimum);
     }
     const traits = Object.fromEntries(config.traits.map(t => [t.key, values[t.key]]));
-    const inputs = { ...values, strategic_influence: Math.max(values.charisma, values.arrogance_pride),
+    const inputs = { ...values,
       low_kinship: 100 - values.kinship_friendship,
       trait_range: Math.max(...Object.values(traits)) - Math.min(...Object.values(traits)) };
     const ranked = config.archetypes.map((archetype, priority) => ({

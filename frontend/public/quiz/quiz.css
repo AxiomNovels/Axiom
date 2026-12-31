@@ -38,7 +38,7 @@
 .quiz-intro-bottom .quiz-eyebrow { display: block; margin-bottom: 8px; }
 .quiz-intro-bottom p:last-child { font-size: .75rem; align-self: end; }
 .question-screen { max-width: 780px; min-height: 680px; margin: 64px auto; }
-.question-topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.question-topline { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 #progress-text { font-size: .8rem; color: var(--muted); }
 #quiz-progress { width: 100%; height: 4px; display: block; margin: 12px 0 48px; border: 0; border-radius: 4px; overflow: hidden; background: #33263c; accent-color: #c9a8e0; }
 #quiz-progress::-webkit-progress-bar { background: #33263c; }
@@ -160,6 +160,8 @@
   letter-spacing: normal;
 }
 #question-title .question-passage:last-child { margin-bottom: 0; }
+#question-title .question-hidden-aside { color: transparent; text-shadow: none; user-select: text; }
+#question-title .question-hidden-aside::selection { color: #21132f; background: #dfc0ef; }
 #question-title .question-passage:first-child::first-letter {
   color: #e4c5f1;
   font-size: 1.55em;
@@ -296,7 +298,6 @@
   .archetype-gallery img { height: 78px; }
   .archetype-gallery figcaption { font-size: .66rem; }
   .question-screen { padding: 20px 16px; }
-  .question-topline .quiz-eyebrow { max-width: 55%; }
   #progress-text { font-size: .73rem; }
   #question-title { font-size: 1.4rem; }
   #answers { grid-template-columns: 1fr; gap: 9px; }

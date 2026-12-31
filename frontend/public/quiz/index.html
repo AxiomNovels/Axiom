@@ -30,21 +30,21 @@
         <div class="quiz-hero">
           <div class="hero-copy">
             <p class="quiz-eyebrow"><span aria-hidden="true">✦</span> Axiom · The protagonist quiz</p>
-            <h1 id="intro-title">Discover your <em>inner self</em></h1>
-            <p class="hero-description">Are you a strategist, a protector, or something entirely unpredictable? Discover yourself as a protagonist.</p>
-            <p class="quiz-meta"><span>9 questions</span><span>8 archetypes</span><span>About 3 minutes</span></p>
-            <button id="start-quiz" class="quiz-button primary" type="button" disabled>Start my story <span aria-hidden="true">↗</span></button>
-            <p class="quiz-note">No account needed. Your answers stay in this tab.</p>
+            <h1 id="intro-title">Discover your <em>archetype</em></h1>
+            <p class="hero-description">Are you a strategist, a protector, or something entirely unpredictable?</p>
+            <p class="quiz-meta"><span>9 questions</span><span>8 archetypes</span><span>About 15 minutes</span></p>
+            <button id="start-quiz" class="quiz-button primary" type="button" disabled>Start my quiz <span aria-hidden="true">↗</span></button>
+            <p class="quiz-note">No account needed. Your answers are not recorded anywhere.</p>
           </div>
           <figure class="hero-art"><img src="/quiz/art/threshold.svg" alt="A lone traveler stands before a glowing doorway rising from an open book, beneath seven stars." width="600" height="700"><figcaption>You can write your own story (metaphorically and literally).</figcaption></figure>
         </div>
-        <div class="quiz-intro-bottom"><p><span class="quiz-eyebrow">The archetypes</span>Discover seven colors of your character.<br>Then meet the protagonists who share them.</p><p>A little imagination, a little self-reflection.<br>This is not a professional psychological assessment.</p></div>
+        <div class="quiz-intro-bottom"><p><span class="quiz-eyebrow">The archetypes</span>Discover seven colors of your character.<br>Discover like-minded protagonists you resonate with.</p><p>Strong imagination required. Common sense optional.<br>This is not a professional psychological assessment.</p></div>
         <div id="archetype-gallery" class="archetype-gallery" aria-label="The eight protagonist archetypes"></div>
         <noscript><p class="quiz-notice">This interactive quiz needs JavaScript. You can still <a href="/finder.html">explore the Finder</a> or <a href="/popular.html">browse popular novels</a>.</p></noscript>
       </section>
 
       <section id="questions" class="question-screen" aria-labelledby="question-title" hidden>
-        <div class="question-topline"><p class="quiz-eyebrow" id="chapter"></p><p id="progress-text" aria-live="polite"></p></div>
+        <div class="question-topline"><p id="progress-text" aria-live="polite"></p></div>
         <progress id="quiz-progress" value="0" max="9" aria-label="Questions answered"></progress>
         <form id="question-form">
           <fieldset><legend id="question-title" tabindex="-1"></legend><p class="question-hint" id="question-hint">Choose your answer below.</p><div id="answers" aria-describedby="question-hint"></div></fieldset>
@@ -55,8 +55,8 @@
       <section id="result" aria-labelledby="result-title" hidden>
         <div class="result-hero"><div class="result-copy"><p class="quiz-eyebrow">Your protagonist archetype</p><h1 id="result-title" tabindex="-1"></h1><p id="result-quote"></p><p id="result-description"></p><p id="secondary" class="secondary-influence" hidden></p><details class="result-details"><summary>Your strengths & blind spot</summary><h2>Your strength</h2><p id="result-strength"></p><h2>The tension in your story</h2><p id="result-tension"></p></details></div><figure class="result-art"><img id="result-art" width="420" height="500" alt=""></figure></div>
         <section class="trait-section" aria-labelledby="traits-title"><div><p class="quiz-eyebrow">Your detailed character</p><h2 id="traits-title">Your seven-trait profile</h2><p>Each percentage is a separate score out of 100. Higher means more of a trait, not (necessarily) a better person.</p></div><div id="trait-scores"></div></section>
-        <details class="scoring-details"><summary>How your result and matches work</summary><p>Each answer contributes to one or two traits, each normalized from 0 to 100. Scores reflect the priorities emphasized by your choices; leaving a trait unchosen does not establish that you lack it. Archetypes use different weighted combinations.</p></details>
-        <section class="discovery-links" aria-label="Discover more novels"><a href="/finder.html"><span class="quiz-eyebrow">Follow your own criteria ↗</span><h2>Explore the Finder</h2><p>Choose the traits, genres, and tags you want in your next read.</p></a><a href="/popular.html"><span class="quiz-eyebrow">See what readers rate highly ↗</span><h2>Browse Popular Novels</h2><p>Explore novels ranked by average Axiom review rating.</p></a></section>
+        <details class="scoring-details"><summary>How your result and matches work</summary><p>Each answer contributes to one or two traits, normalized from 0 to 100. Scores reflect the priorities emphasized by your choices. Leaving a trait unchosen does not establish that you lack it. Archetypes use different weighted combinations.</p></details>
+        <section class="discovery-links" aria-label="Discover more novels"><a href="/finder.html"><span class="quiz-eyebrow">Your favorite novel revealed ↗</span><h2>Explore the Finder</h2><p>Choose the traits, genres, and tags you want in your next read.</p></a><a href="/popular.html"><span class="quiz-eyebrow">See what readers rate highly ↗</span><h2>Browse Popular Novels</h2><p>Explore novels ranked by average Axiom review rating.</p></a></section>
         <section class="match-section" aria-labelledby="matches-title"><p class="quiz-eyebrow">Kindred souls in a new world</p><h2 id="matches-title">Meet your protagonist matches</h2><p id="match-basis"></p><p id="match-status" role="status"></p><button id="retry-matches" class="quiz-button quiet" type="button" hidden>Try loading matches again</button><ol id="match-list" class="match-list" aria-label="Closest protagonist matches" aria-busy="false"></ol></section>
         <div class="result-actions"><button id="retake" class="quiz-button quiet" type="button">Retake the quiz ↺</button><button id="review-answers" class="quiz-button quiet" type="button">Review my answers</button></div>
       </section>
